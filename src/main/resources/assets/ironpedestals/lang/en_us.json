@@ -161,6 +161,8 @@
   "ironpedestals.jei.entity_filter.category.water_creature": "Water mobs",
   "ironpedestals.jei.entity_filter.category.water_ambient": "Fish",
   "ironpedestals.jei.entity_filter.category.misc": "Misc (golems, villagers...)",
+  "ironpedestals.screen.slot.shared_work_card": "Empty: this row's upgrade uses the work card of the first row that has one",
+  "ironpedestals.screen.slot.shared_filter": "Empty: this row's upgrade uses the filter of the first row that has one",
   "ironpedestals.screen.links": "Sends to %s/%s, receives from %s",
   "ironpedestals.screen.no_links": "No links yet. Link pedestals with a Linking Tool.",
   "ironpedestals.screen.unloaded": "(not loaded)",

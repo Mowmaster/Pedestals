@@ -6,8 +6,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-// The pedestal's upgrade, tool, work card and filter seen as a 4-slot Container (one per PedestalPart),
-// which is what vanilla Slots work on. Nothing is stored here: every read and write goes straight to the block
+// The pedestal's upgrade rows seen as one Container, which is what vanilla Slots work on: 4 slots per row (one per
+// PedestalPart, in its order), row after row, so slot = row * 4 + part. Nothing is stored here: every read and write goes straight to the block
 // entity, so the menu and the block (and its offhand clicks) always agree. Only the server changes anything: on the
 // client (the menu's prediction of a click) taking hands back a copy and putting does nothing, and the screen catches
 // up from the block entity's own update a tick later.
@@ -16,27 +16,45 @@ public class PedestalPartsContainer implements Container
     private static final PedestalPart[] PARTS = PedestalPart.values();
 
     private final BasePedestalBlockEntity pedestal;
+    private final int rows;
     // Who put an upgrade in (its owner, for the fake player); null on the client
     private final @Nullable Player player;
 
-    public PedestalPartsContainer(BasePedestalBlockEntity pedestal, @Nullable Player player)
+    public PedestalPartsContainer(BasePedestalBlockEntity pedestal, int rows, @Nullable Player player)
     {
         this.pedestal = pedestal;
+        this.rows = rows;
         this.player = player;
+    }
+
+    // Which slot a row's part is
+    public static int slotFor(int row, PedestalPart part)
+    {
+        return row * PARTS.length + part.ordinal();
+    }
+
+    private static PedestalPart partOf(int slot)
+    {
+        return PARTS[slot % PARTS.length];
+    }
+
+    private static int rowOf(int slot)
+    {
+        return slot / PARTS.length;
     }
 
     @Override
     public int getContainerSize()
     {
-        return PARTS.length;
+        return rows * PARTS.length;
     }
 
     @Override
     public boolean isEmpty()
     {
-        for (PedestalPart part : PARTS)
+        for (int slot = 0; slot < getContainerSize(); slot++)
         {
-            if (!part.get(pedestal).isEmpty()) return false;
+            if (!getItem(slot).isEmpty()) return false;
         }
         return true;
     }
@@ -44,7 +62,7 @@ public class PedestalPartsContainer implements Container
     @Override
     public ItemStack getItem(int slot)
     {
-        return PARTS[slot].get(pedestal);
+        return partOf(slot).get(pedestal, rowOf(slot));
     }
 
     // Each part holds one item, so any amount takes it out
@@ -57,8 +75,8 @@ public class PedestalPartsContainer implements Container
     @Override
     public ItemStack removeItemNoUpdate(int slot)
     {
-        if (isClientSide()) return PARTS[slot].get(pedestal).copy();
-        return PARTS[slot].take(pedestal);
+        if (isClientSide()) return getItem(slot).copy();
+        return partOf(slot).take(pedestal, rowOf(slot));
     }
 
     // Replaces the part: the old one is taken out (the menu has already moved it to the cursor or inventory), the
@@ -67,9 +85,10 @@ public class PedestalPartsContainer implements Container
     public void setItem(int slot, ItemStack stack)
     {
         if (isClientSide()) return;
-        PedestalPart part = PARTS[slot];
-        if (!part.get(pedestal).isEmpty()) part.take(pedestal);
-        part.put(pedestal, stack, player);
+        PedestalPart part = partOf(slot);
+        int row = rowOf(slot);
+        if (!part.get(pedestal, row).isEmpty()) part.take(pedestal, row);
+        part.put(pedestal, row, stack, player);
     }
 
     private boolean isClientSide()

@@ -72,12 +72,23 @@ public class BasePedestalBlockEntityRenderer implements BlockEntityRenderer<Base
         ItemStack stack = pedestal.rendersItem() ? pedestal.getItemInPedestal() : ItemStack.EMPTY;
         itemModelResolver.updateForTopItem(state.item, stack, ItemDisplayContext.GROUND, pedestal.getLevel(), null, seed);
         // FIXED is the item frame look: flat, full size, no bobbing. 1.20 used it for both of these too.
-        itemModelResolver.updateForTopItem(state.upgrade, pedestal.rendersUpgrade() ? pedestal.getUpgrade() : ItemStack.EMPTY, ItemDisplayContext.FIXED, pedestal.getLevel(), null, seed);
-        // Only the inserted tool, not the upgrade's default one (1.20 showed the default too; drop the
-        // hasTool check, i.e. use getToolStack(), if you want that back)
-        itemModelResolver.updateForTopItem(state.tool, pedestal.rendersUpgrade() ? pedestal.getTool() : ItemStack.EMPTY, ItemDisplayContext.FIXED, pedestal.getLevel(), null, seed);
+        // With several upgrade rows, the first row that has an upgrade is shown (its upgrade and tool).
+        int row = shownRow(pedestal);
+        itemModelResolver.updateForTopItem(state.upgrade, pedestal.rendersUpgrade() ? pedestal.getUpgrade(row) : ItemStack.EMPTY, ItemDisplayContext.FIXED, pedestal.getLevel(), null, seed);
+        // Only the inserted tool, not the upgrade's default one (1.20 showed the default too)
+        itemModelResolver.updateForTopItem(state.tool, pedestal.rendersUpgrade() ? pedestal.getTool(row) : ItemStack.EMPTY, ItemDisplayContext.FIXED, pedestal.getLevel(), null, seed);
 
-        ghostRenderer.extract(state.ghosts, pedestal.getGhosts(), pedestal.getLevel(), pedestal.getBlockPos(), seed);
+        ghostRenderer.extract(state.ghosts, pedestal.getAllGhosts(), pedestal.getLevel(), pedestal.getBlockPos(), seed);
+    }
+
+    // The first upgrade row with an upgrade in it (0 if none has)
+    private static int shownRow(BasePedestalBlockEntity pedestal)
+    {
+        for (int row = 0; row < pedestal.getUpgradeRowCount(); row++)
+        {
+            if (!pedestal.getUpgrade(row).isEmpty()) return row;
+        }
+        return 0;
     }
 
     @Override
@@ -139,7 +150,7 @@ public class BasePedestalBlockEntityRenderer implements BlockEntityRenderer<Base
     @Override
     public AABB getRenderBoundingBox(BasePedestalBlockEntity pedestal)
     {
-        return GhostItemRenderer.boundingBox(pedestal.getBlockPos(), pedestal.getGhosts());
+        return GhostItemRenderer.boundingBox(pedestal.getBlockPos(), pedestal.getAllGhosts());
     }
 
     public static class State extends BlockEntityRenderState

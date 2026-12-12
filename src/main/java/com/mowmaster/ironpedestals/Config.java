@@ -205,16 +205,17 @@ public class Config {
 
     // ---- Pedestal tiers: index = tier (0 = the plain pedestal, from the [pedestal] section; see PedestalTier) ----
     // Values: ticks taken off pedestal_ticksToTransfer; link transfer rates (items, mB, FE, levels); item stacks,
-    // items per stack slot, fluid tanks, mB per tank, FE, levels; link and work card range.
+    // items per stack slot, fluid tanks, mB per tank, FE, levels; link and work card range; upgrade rows (each row
+    // takes its own upgrade, tool, work card and filter, and all the rows' upgrades work at once).
 
     public static final List<TierValues> TIERS = List.of(
             TierValues.base(),
-            TierValues.define(1, "copper", 5, 8, 8000, 10000, 5, 2, 96, 1, 32000, 100000, 50, 16),
-            TierValues.define(2, "iron", 10, 16, 16000, 20000, 10, 4, 128, 1, 64000, 200000, 100, 32),
-            TierValues.define(3, "gold", 15, 32, 32000, 50000, 15, 8, 196, 1, 128000, 500000, 150, 48),
-            TierValues.define(4, "diamond", 20, 64, 64000, 100000, 20, 12, 256, 2, 256000, 1000000, 200, 64),
-            TierValues.define(5, "netherite", 30, 128, 128000, 500000, 30, 16, 512, 3, 512000, 20000000, 500, 96),
-            TierValues.define(6, "netherstar", 40, 256, 256000, 1000000, 50, 20, 1024, 4, 1024000, 100000000, 1000, 128));
+            TierValues.define(1, "copper", 5, 8, 8000, 10000, 5, 2, 96, 1, 32000, 100000, 50, 16, 1),
+            TierValues.define(2, "iron", 10, 16, 16000, 20000, 10, 4, 128, 1, 64000, 200000, 100, 32, 1),
+            TierValues.define(3, "gold", 15, 32, 32000, 50000, 15, 8, 196, 1, 128000, 500000, 150, 48, 1),
+            TierValues.define(4, "diamond", 20, 64, 64000, 100000, 20, 12, 256, 2, 256000, 1000000, 200, 64, 2),
+            TierValues.define(5, "netherite", 30, 128, 128000, 500000, 30, 16, 512, 3, 512000, 20000000, 500, 96, 3),
+            TierValues.define(6, "netherstar", 40, 256, 256000, 1000000, 50, 20, 1024, 4, 1024000, 100000000, 1000, 128, 4));
 
     static {
         BUILDER.pop();
@@ -274,8 +275,11 @@ public class Config {
                              IntSupplier itemRate, IntSupplier fluidRate, IntSupplier energyRate, IntSupplier xpRate,
                              IntSupplier itemStacks, IntSupplier itemStackCapacity, IntSupplier fluidTanks,
                              IntSupplier fluidCapacity, IntSupplier energyCapacity, IntSupplier xpCapacity,
-                             IntSupplier linkRange, IntSupplier workRange)
+                             IntSupplier linkRange, IntSupplier workRange, IntSupplier upgradeRows)
     {
+        // The most upgrade rows a tier can be set to (the menu grows by one slot row per upgrade row)
+        public static final int MAX_UPGRADE_ROWS = 6;
+
         // Tier 0: the plain pedestal, exactly as before the tiers (no ticks taken off; the link range and the work
         // card range are the two separate base settings)
         static TierValues base()
@@ -284,14 +288,14 @@ public class Config {
                     ITEM_TRANSFER_RATE::getAsInt, FLUID_TRANSFER_RATE::getAsInt, ENERGY_TRANSFER_RATE::getAsInt, XP_TRANSFER_RATE::getAsInt,
                     ITEM_SLOTS::getAsInt, ITEM_STACK_CAPACITY::getAsInt, FLUID_TANKS::getAsInt,
                     FLUID_STORAGE::getAsInt, ENERGY_STORAGE::getAsInt, XP_STORAGE::getAsInt,
-                    LINKING_RANGE::getAsInt, SELECTION_RANGE::getAsInt);
+                    LINKING_RANGE::getAsInt, SELECTION_RANGE::getAsInt, () -> 1);
         }
 
         // Tiers 1-6: [tiers.tier_<n>_<name>]. One range setting covers both linking and work cards.
         static TierValues define(int tier, String name, int ticksReduced,
                                  int itemRate, int fluidRate, int energyRate, int xpRate,
                                  int itemStacks, int itemStackCapacity, int fluidTanks,
-                                 int fluidCapacity, int energyCapacity, int xpCapacity, int range)
+                                 int fluidCapacity, int energyCapacity, int xpCapacity, int range, int upgradeRows)
         {
             String label = " [tier " + tier + ": " + name + "]";
             BUILDER.push("tier_" + tier + "_" + name);
@@ -319,11 +323,13 @@ public class Config {
                     .defineInRange("xp_capacity", xpCapacity, 1, 21000);
             ModConfigSpec.IntValue rangeValue = BUILDER.comment("How far (in blocks, on each axis) the pedestal links, and how far work card positions may be (upgrade range modifiers add to it)" + label)
                     .defineInRange("range", range, 1, Integer.MAX_VALUE);
+            ModConfigSpec.IntValue rows = BUILDER.comment("Upgrade rows: each row takes an upgrade, a tool, a work card and a filter, and every row's upgrade works at the same time. A row without a work card or filter uses the first row's that has one" + label)
+                    .defineInRange("upgrade_rows", upgradeRows, 1, MAX_UPGRADE_ROWS);
             BUILDER.pop();
             return new TierValues(speed::getAsInt, items::getAsInt, fluids::getAsInt, energy::getAsInt, xp::getAsInt,
                     stacks::getAsInt, stackCapacity::getAsInt, tanks::getAsInt,
                     fluidStorage::getAsInt, energyStorage::getAsInt, xpStorage::getAsInt,
-                    rangeValue::getAsInt, rangeValue::getAsInt);
+                    rangeValue::getAsInt, rangeValue::getAsInt, rows::getAsInt);
         }
     }
 

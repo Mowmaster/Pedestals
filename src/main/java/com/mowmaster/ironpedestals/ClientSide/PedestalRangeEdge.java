@@ -62,7 +62,8 @@ public final class PedestalRangeEdge
         ClientLevel level = event.getLevel();
         if (!(level.getBlockEntity(saved) instanceof BasePedestalBlockEntity pedestal)) return;
 
-        int range = pedestal.getWorkRange();
+        // With several upgrade rows, the one that reaches furthest
+        int range = pedestal.getLargestWorkRange();
         BlockPos at = player.blockPosition();
         List<Edge> edges = new ArrayList<>();
         // Direction.values(): the six sides; each one's wall is range blocks from the pedestal along its axis

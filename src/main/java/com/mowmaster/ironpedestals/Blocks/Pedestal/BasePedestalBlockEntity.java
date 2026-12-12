@@ -30,6 +30,7 @@ import com.mowmaster.ironpedestals.Transport.PedestalFluidStorage;
 import com.mowmaster.ironpedestals.Transport.PedestalItemStorage;
 import com.mowmaster.ironpedestals.Transport.PedestalTransportRules;
 import com.mowmaster.ironpedestals.api.upgrade.IPedestalUpgrade;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -80,14 +81,16 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 // The pedestal's storage, links, filter, upgrade and colour.
 // Storage: one TransportStorage per registered transport type (items, fluids, energy, experience, and any type
 // another mod registers; the types are MowLib's), each exposed to pipes through its capability (PedestalCapabilities).
 // How much a link moves and how big each storage is are Pedestals' own numbers: PedestalTransportRules.
 // Links: every TICKS_TO_TRANSFER ticks it sends to the first linked pedestal that accepts anything, every type at once.
-// Upgrades: one upgrade, one tool and one work card, all put in from the offhand. The upgrade is ticked every
-// server tick (IPedestalUpgrade#tick) and keeps its per-pedestal state in getUpgradeData().
+// Upgrades: rows of an upgrade, a tool, a work card and a filter (UpgradeRow; one row up to gold, then +1 diamond,
+// +2 netherite, +3 netherstar by default), put in from the offhand or the menu. Every row's upgrade is ticked every server tick (IPedestalUpgrade#tick)
+// and keeps its per-pedestal state in getUpgradeData() (see "Upgrade rows" below for how rows share cards and filters).
 // Tier (PedestalTier, from the block): ticks between link transfers, link transfer rates, item stacks and how much
 // each holds, fluid tanks, storage sizes and the link / work card range, all from Config.TIERS.
 // Augments (AugmentType; switched on and off with the menu's buttons, no items): round robin (links take turns), particle & render (hides particles /
@@ -100,28 +103,19 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
     private final CBTintData tints = new CBTintData(this, 1);
     // Pedestals this one sends to
     private final List<BlockPos> links = new ArrayList<>();
-    private ItemStack filter = ItemStack.EMPTY;
     private int transferTicks;
     // A storage that doesn't sync straight away changed since the last client update (see onStorageChanged)
     private boolean clientUpdatePending;
 
-    private ItemStack upgrade = ItemStack.EMPTY;
-    private ItemStack tool = ItemStack.EMPTY;
-    private ItemStack workCard = ItemStack.EMPTY;
+    // The upgrade rows (at least one; see "Upgrade rows"), and the one whose upgrade is running right now
+    private final List<UpgradeRow> rows = new ArrayList<>(List.of(new UpgradeRow()));
+    private int activeRow;
     // The augments that are on. EnumSet: a set of an enum's values (stored as bits, kept in the enum's order).
     private final EnumSet<AugmentType> augments = EnumSet.noneOf(AugmentType.class);
     // The particle & render augment's mode (what it hides, see AugmentType#hidesParticles...)
     private int diffuserMode;
     // With the round robin augment: the link to try first next time
     private int roundRobinNext;
-    // Items the upgrade is missing, shown to players (synced to clients)
-    private List<GhostItem> ghosts = List.of();
-    // The upgrade's own saved state for this pedestal (1.20 kept it on the upgrade item's NBT)
-    private CompoundTag upgradeData = new CompoundTag();
-    // Worked out from the work card when first needed; cleared whenever the upgrade, tool or card changes.
-    // "transient" in spirit: never saved.
-    private @Nullable List<BlockPos> workPositions;
-    private @Nullable PedestalFakePlayer fakePlayer;
 
     public BasePedestalBlockEntity(BlockPos pos, BlockState state)
     {
@@ -353,7 +347,7 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         return getItemStorage().describe();
     }
 
-    // Everything but items, one line per type (fluid, energy, experience...), then the upgrade, tool and work card
+    // Everything but items, one line per type (fluid, energy, experience...), then each row's upgrade, tool and work card
     public List<Component> describeOtherContents()
     {
         List<Component> lines = new ArrayList<>();
@@ -364,18 +358,24 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
             Component line = storage.describe();
             if (line != null) lines.add(line);
         });
-        if (hasUpgrade()) lines.add(Component.translatable(IronPedestalReferences.MODID + ".pedestal.message_upgrade").append(upgrade.getHoverName()).withStyle(ChatFormatting.LIGHT_PURPLE));
-        if (hasTool()) lines.add(Component.translatable(IronPedestalReferences.MODID + ".pedestal.message_tool").append(tool.getHoverName()).withStyle(ChatFormatting.GRAY));
-        if (hasWorkCard()) lines.add(Component.translatable(IronPedestalReferences.MODID + ".pedestal.message_workcard").append(workCard.getHoverName()).withStyle(ChatFormatting.GRAY));
+        for (UpgradeRow row : rows)
+        {
+            if (!row.upgrade.isEmpty()) lines.add(Component.translatable(IronPedestalReferences.MODID + ".pedestal.message_upgrade").append(row.upgrade.getHoverName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+            if (!row.tool.isEmpty()) lines.add(Component.translatable(IronPedestalReferences.MODID + ".pedestal.message_tool").append(row.tool.getHoverName()).withStyle(ChatFormatting.GRAY));
+            if (!row.workCard.isEmpty()) lines.add(Component.translatable(IronPedestalReferences.MODID + ".pedestal.message_workcard").append(row.workCard.getHoverName()).withStyle(ChatFormatting.GRAY));
+        }
         return lines;
     }
 
-    // 0-15: the upgrade's own signal if it has one, otherwise how full the item slots are (same maths as a chest)
+    // 0-15: the first upgrade's own signal (by row) if one has one, otherwise how full the item slots are (same maths
+    // as a chest)
     public int getRedstoneSignal()
     {
-        if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade)
+        for (int row = 0; row < rows.size(); row++)
         {
-            int signal = pedestalUpgrade.getComparatorSignal(this, upgrade);
+            ItemStack upgrade = rows.get(row).upgrade;
+            if (!(upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade)) continue;
+            int signal = inRow(row, () -> pedestalUpgrade.getComparatorSignal(this, upgrade));
             if (signal >= 0) return Math.min(signal, 15);
         }
         return ResourceHandlerUtil.getRedstoneSignalFromResourceHandler(getItemStorage());
@@ -388,10 +388,12 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         super.preRemoveSideEffects(pos, state);
         if (level == null) return;
         for (TransportType<?> type : storages.keySet()) dropStorage(level, pos, type);
-        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), filter);
-        if (hasUpgrade()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), takeUpgrade());
-        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), tool);
-        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), workCard);
+        for (int index = 0; index < rows.size(); index++)
+        {
+            UpgradeRow row = rows.get(index);
+            if (!row.upgrade.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), takeUpgrade(index));
+            for (ItemStack part : List.of(row.tool, row.workCard, row.filter)) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), part);
+        }
         if (level instanceof ServerLevel serverLevel) removeLinksTo(serverLevel, pos);
     }
 
@@ -426,45 +428,167 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         else storage.dropContents(level, pos);
     }
 
-    // ---- Filter (IFilterHolder) ----
+    // ---- Upgrade rows ----
+    // Each row (UpgradeRow) holds an upgrade, a tool, a work card and a filter; the tier says how many rows there
+    // are (Config.TierValues#upgradeRows). Every row's upgrade ticks. The methods without a row number below
+    // (getUpgrade(), getTool(), getWorkCard(), getFilter(), getUpgradeData(), getWorkPositions()...) answer for the
+    // "active" row: the row whose upgrade is running right now (see inRow), and row 0 the rest of the time. That is
+    // how every upgrade works in any row without knowing rows exist.
+    // A row with no work card of its own uses the first row's that has one (its positions worked out for this row's
+    // upgrade and range); the same for filters. Tools are never shared: a row without one uses its upgrade's default.
 
-    @Override
-    public boolean hasFilter()
+    // How many rows this pedestal's tier has. (The list can hold more for up to a second after a config change, until
+    // resizeRows drops the extra ones.)
+    public int getUpgradeRowCount()
     {
-        return !filter.isEmpty();
+        return Math.clamp(getTierValues().upgradeRows().getAsInt(), 1, Config.TierValues.MAX_UPGRADE_ROWS);
     }
 
+    // Runs action with row as the active row, then puts the previous one back. try/finally: the "finally" part runs
+    // however the "try" part ends (normally, by return, or by an exception), so the active row is always restored.
+    // Supplier<T>: a function with no arguments that returns a T; <T> lets the caller get back whatever it returns.
+    public <T> T inRow(int row, Supplier<T> action)
+    {
+        int previous = activeRow;
+        activeRow = Math.clamp(row, 0, Config.TierValues.MAX_UPGRADE_ROWS - 1);
+        row(activeRow); // makes sure the row exists
+        try
+        {
+            return action.get();
+        }
+        finally
+        {
+            activeRow = previous;
+        }
+    }
+
+    // The same for an action that returns nothing (Runnable: no arguments, no result). A different name, because a
+    // lambda like () -> list.add(x) fits both a Supplier and a Runnable, and Java would have to guess.
+    public void runInRow(int row, Runnable action)
+    {
+        inRow(row, () -> {
+            action.run();
+            return null;
+        });
+    }
+
+    // The active row
+    private UpgradeRow row()
+    {
+        return row(activeRow);
+    }
+
+    // A row by number; missing rows are added (a client's copy may not have them yet when a menu asks)
+    private UpgradeRow row(int row)
+    {
+        int index = Math.clamp(row, 0, Config.TierValues.MAX_UPGRADE_ROWS - 1);
+        while (rows.size() <= index) rows.add(new UpgradeRow());
+        return rows.get(index);
+    }
+
+    // The first row (of the tier's rows) where this part's slot is empty, or -1 if they're all full: where an offhand
+    // click puts the part
+    public int firstFreeRow(PedestalPart part)
+    {
+        for (int row = 0; row < getUpgradeRowCount(); row++)
+        {
+            if (part.get(this, row).isEmpty()) return row;
+        }
+        return -1;
+    }
+
+    // The last row whose slot for this part holds something, or -1: where the left-click tools take it from
+    public int lastFilledRow(PedestalPart part)
+    {
+        for (int row = rows.size() - 1; row >= 0; row--)
+        {
+            if (!part.get(this, row).isEmpty()) return row;
+        }
+        return -1;
+    }
+
+    // The tier now has fewer or more rows (config change, or loading). shrink = false only adds rows (when loading,
+    // where nothing can be dropped yet). The parts of rows that no longer exist drop above the pedestal.
+    private void resizeRows(boolean shrink)
+    {
+        int count = getUpgradeRowCount();
+        row(count - 1);
+        if (!shrink || level == null || rows.size() <= count) return;
+        BlockPos above = getPosAbove();
+        while (rows.size() > count)
+        {
+            int last = rows.size() - 1;
+            UpgradeRow row = rows.get(last);
+            ItemStack upgradeTaken = row.upgrade.isEmpty() ? ItemStack.EMPTY : takeUpgrade(last);
+            for (ItemStack stack : List.of(upgradeTaken, row.tool, row.workCard, row.filter))
+            {
+                if (!stack.isEmpty()) Containers.dropItemStack(level, above.getX(), above.getY(), above.getZ(), stack);
+            }
+            rows.remove(last);
+        }
+        filterChanged(); // also saves and sends the change
+    }
+
+    // ---- Filter (IFilterHolder) ----
+
+    // The filter links, pipes and the active row's upgrade go by: the active row's own, else the first row's that has
+    // one. (hasFilter(), IFilterHolder's default, is "this isn't empty": true if any row has a filter.)
     @Override
     public ItemStack getFilter()
     {
-        return filter;
+        if (!row().filter.isEmpty()) return row().filter;
+        for (UpgradeRow other : rows)
+        {
+            if (!other.filter.isEmpty()) return other.filter;
+        }
+        return ItemStack.EMPTY;
     }
 
-    // Takes one filter from the stack; false if there's already one or it isn't a filter
+    // One row's own filter (empty if it has none)
+    public ItemStack getFilter(int row)
+    {
+        return row(row).filter;
+    }
+
+    // Into the first row with no filter (the offhand click); false if every row has one or it isn't a filter
     @Override
     public boolean insertFilter(ItemStack stack)
     {
-        if (hasFilter() || !(stack.getItem() instanceof ITransportFilter)) return false;
-        filter = stack.split(1);
+        int row = firstFreeRow(PedestalPart.FILTER);
+        return row >= 0 && insertFilter(row, stack);
+    }
+
+    // Takes one filter from the stack into that row; false if the row has one already or it isn't a filter
+    public boolean insertFilter(int row, ItemStack stack)
+    {
+        if (!getFilter(row).isEmpty() || !(stack.getItem() instanceof ITransportFilter)) return false;
+        row(row).filter = stack.split(1);
         filterChanged();
         return true;
     }
 
+    // Out of the last row that has one (the filter tool's left-click)
     @Override
     public ItemStack removeFilter()
     {
-        ItemStack removed = filter;
-        filter = ItemStack.EMPTY;
+        int row = lastFilledRow(PedestalPart.FILTER);
+        return row < 0 ? ItemStack.EMPTY : removeFilter(row);
+    }
+
+    public ItemStack removeFilter(int row)
+    {
+        ItemStack removed = row(row).filter;
+        row(row).filter = ItemStack.EMPTY;
         filterChanged();
         return removed;
     }
 
-    // Shows whitelist/blacklist on the block and resyncs
+    // Shows whitelist/blacklist on the block (the first row's filter, or the first one there is) and resyncs
     private void filterChanged()
     {
         if (level != null)
         {
-            int status = filterStatus();
+            int status = inRow(0, this::filterStatus);
             BlockState state = getBlockState();
             if (state.getValue(BasePedestalBlock.FILTER_STATUS) != status)
             {
@@ -502,51 +626,75 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
 
     // ---- Upgrade ----
 
+    // The active row's upgrade
     public boolean hasUpgrade()
     {
-        return !upgrade.isEmpty();
+        return !row().upgrade.isEmpty();
     }
 
-    // The upgrade itself (not a copy): upgrades may change its components
+    // The active row's upgrade itself (not a copy): upgrades may change its components
     public ItemStack getUpgrade()
     {
-        return upgrade;
+        return row().upgrade;
     }
 
-    // Takes one upgrade from the stack; false if there's already one or it isn't an upgrade
+    public ItemStack getUpgrade(int row)
+    {
+        return row(row).upgrade;
+    }
+
+    // Into the first row with no upgrade (the offhand click)
     public boolean insertUpgrade(ItemStack stack, @Nullable Player player)
     {
-        if (hasUpgrade() || !(stack.getItem() instanceof IPedestalUpgrade pedestalUpgrade)) return false;
-        upgrade = stack.split(1);
-        resetUpgradeState();
-        if (level instanceof ServerLevel serverLevel) pedestalUpgrade.onAdded(serverLevel, this, upgrade, player);
+        int row = firstFreeRow(PedestalPart.UPGRADE);
+        return row >= 0 && insertUpgrade(row, stack, player);
+    }
+
+    // Takes one upgrade from the stack into that row; false if the row has one already or it isn't an upgrade
+    public boolean insertUpgrade(int row, ItemStack stack, @Nullable Player player)
+    {
+        if (!getUpgrade(row).isEmpty() || !(stack.getItem() instanceof IPedestalUpgrade pedestalUpgrade)) return false;
+        runInRow(row, () -> {
+            row().upgrade = stack.split(1);
+            resetUpgradeState();
+            if (level instanceof ServerLevel serverLevel) pedestalUpgrade.onAdded(serverLevel, this, row().upgrade, player);
+        });
         update();
         return true;
     }
 
+    // Out of the last row that has one (the upgrade tool's left-click)
     public ItemStack removeUpgrade()
     {
-        ItemStack removed = takeUpgrade();
+        int row = lastFilledRow(PedestalPart.UPGRADE);
+        return row < 0 ? ItemStack.EMPTY : removeUpgrade(row);
+    }
+
+    public ItemStack removeUpgrade(int row)
+    {
+        ItemStack removed = takeUpgrade(row);
         update();
         return removed;
     }
 
-    private ItemStack takeUpgrade()
+    private ItemStack takeUpgrade(int row)
     {
-        if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && level instanceof ServerLevel serverLevel)
-        {
-            pedestalUpgrade.onRemoved(serverLevel, this, upgrade);
-        }
-        ItemStack removed = upgrade;
-        upgrade = ItemStack.EMPTY;
-        resetUpgradeState();
-        return removed;
+        return inRow(row, () -> {
+            if (row().upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && level instanceof ServerLevel serverLevel)
+            {
+                pedestalUpgrade.onRemoved(serverLevel, this, row().upgrade);
+            }
+            ItemStack removed = row().upgrade;
+            row().upgrade = ItemStack.EMPTY;
+            resetUpgradeState();
+            return removed;
+        });
     }
 
-    // Per-pedestal state for the upgrade. Change it freely, then call upgradeDataChanged() so it's saved.
+    // The active row's per-pedestal state for its upgrade. Change it freely, then call upgradeDataChanged() so it's saved.
     public CompoundTag getUpgradeData()
     {
-        return upgradeData;
+        return row().upgradeData;
     }
 
     public void upgradeDataChanged()
@@ -554,19 +702,20 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         setChanged();
     }
 
-    // The upgrade starts over: saved state, work positions and fake player are thrown away
+    // The active row's upgrade starts over: saved state, work positions and fake player are thrown away
     // (1.20's actionOnRemovedFromPedestal / resetCachedValidWorkCardPositions)
     public void resetUpgradeState()
     {
+        UpgradeRow row = row();
         // Lets the upgrade hand back anything it was keeping in its data (the XP anvil's collected inputs)
-        if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && level instanceof ServerLevel serverLevel)
+        if (row.upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && level instanceof ServerLevel serverLevel)
         {
-            pedestalUpgrade.onUpgradeDataReset(serverLevel, this, upgrade);
+            pedestalUpgrade.onUpgradeDataReset(serverLevel, this, row.upgrade);
         }
-        upgradeData = new CompoundTag();
-        workPositions = null;
-        fakePlayer = null;
-        ghosts = List.of();
+        row.upgradeData = new CompoundTag();
+        row.workPositions = null;
+        row.fakePlayer = null;
+        row.ghosts = List.of();
         setChanged();
     }
 
@@ -581,125 +730,192 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         return stack.canPerformAction(ItemAbilities.SHEARS_HARVEST) || stack.canPerformAction(ItemAbilities.SWORD_SWEEP);
     }
 
+    // The active row's tool (rows never share tools)
     public boolean hasTool()
     {
-        return !tool.isEmpty();
+        return !row().tool.isEmpty();
     }
 
-    // The inserted tool itself (empty if none)
+    // The active row's inserted tool itself (empty if none)
     public ItemStack getTool()
     {
-        return tool;
+        return row().tool;
     }
 
-    // The tool upgrades use: the inserted one, or the upgrade's default tool
+    public ItemStack getTool(int row)
+    {
+        return row(row).tool;
+    }
+
+    // The tool the active row's upgrade uses: the inserted one, or the upgrade's default tool
     public ItemStack getToolStack()
     {
-        if (hasTool()) return tool;
-        return upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade ? pedestalUpgrade.getDefaultTool() : ItemStack.EMPTY;
+        if (hasTool()) return row().tool;
+        return row().upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade ? pedestalUpgrade.getDefaultTool() : ItemStack.EMPTY;
     }
 
+    // Into the first row with no tool (the offhand click)
     public boolean insertTool(ItemStack stack)
     {
-        if (hasTool() || !isAllowedTool(stack)) return false;
-        tool = stack.split(1);
-        resetUpgradeState();
+        int row = firstFreeRow(PedestalPart.TOOL);
+        return row >= 0 && insertTool(row, stack);
+    }
+
+    public boolean insertTool(int row, ItemStack stack)
+    {
+        if (!getTool(row).isEmpty() || !isAllowedTool(stack)) return false;
+        runInRow(row, () -> {
+            row().tool = stack.split(1);
+            resetUpgradeState();
+        });
         update();
         return true;
     }
 
+    // Out of the last row that has one (the tool swapper's left-click)
     public ItemStack removeTool()
     {
-        ItemStack removed = tool;
-        tool = ItemStack.EMPTY;
-        resetUpgradeState();
+        int row = lastFilledRow(PedestalPart.TOOL);
+        return row < 0 ? ItemStack.EMPTY : removeTool(row);
+    }
+
+    public ItemStack removeTool(int row)
+    {
+        ItemStack removed = inRow(row, () -> {
+            ItemStack tool = row().tool;
+            row().tool = ItemStack.EMPTY;
+            resetUpgradeState();
+            return tool;
+        });
         update();
         return removed;
     }
 
-    // Call after an upgrade wore the tool down (it may have broken: then the slot is empty)
+    // Call after an upgrade wore the active row's tool down (it may have broken: then the slot is empty)
     public void toolChanged()
     {
-        if (tool.isEmpty()) tool = ItemStack.EMPTY;
+        if (row().tool.isEmpty()) row().tool = ItemStack.EMPTY;
         update();
     }
 
     // ---- Work card ----
 
+    // The active row has a work card to use (its own or the first row's)
     public boolean hasWorkCard()
     {
-        return !workCard.isEmpty();
+        return !getWorkCard().isEmpty();
     }
 
+    // The work card the active row's upgrade uses: its own, else the first row's that has one
     public ItemStack getWorkCard()
     {
-        return workCard;
+        if (!row().workCard.isEmpty()) return row().workCard;
+        for (UpgradeRow other : rows)
+        {
+            if (!other.workCard.isEmpty()) return other.workCard;
+        }
+        return ItemStack.EMPTY;
     }
 
+    // One row's own work card (empty if it has none)
+    public ItemStack getWorkCard(int row)
+    {
+        return row(row).workCard;
+    }
+
+    // Into the first row with no work card (the offhand click)
     public boolean insertWorkCard(ItemStack stack)
     {
-        if (hasWorkCard() || !(stack.getItem() instanceof IWorkCard)) return false;
-        workCard = stack.split(1);
-        resetUpgradeState();
+        int row = firstFreeRow(PedestalPart.WORK_CARD);
+        return row >= 0 && insertWorkCard(row, stack);
+    }
+
+    public boolean insertWorkCard(int row, ItemStack stack)
+    {
+        if (!getWorkCard(row).isEmpty() || !(stack.getItem() instanceof IWorkCard)) return false;
+        row(row).workCard = stack.split(1);
+        workCardChanged(row);
         update();
         return true;
     }
 
+    // Out of the last row that has one (the work card tool's left-click)
     public ItemStack removeWorkCard()
     {
-        ItemStack removed = workCard;
-        workCard = ItemStack.EMPTY;
-        resetUpgradeState();
+        int row = lastFilledRow(PedestalPart.WORK_CARD);
+        return row < 0 ? ItemStack.EMPTY : removeWorkCard(row);
+    }
+
+    public ItemStack removeWorkCard(int row)
+    {
+        ItemStack removed = row(row).workCard;
+        row(row).workCard = ItemStack.EMPTY;
+        workCardChanged(row);
         update();
         return removed;
     }
 
-    // The work card's positions in range of the upgrade, if the card is a kind the upgrade uses. Worked out once and
-    // kept until the upgrade or card changes (the card's positions can't change while it's in the pedestal), so
-    // upgrades still need to check what's at each position every time.
+    // A row's card changed: that row starts over, and so does every row without a card of its own (it may have been
+    // using that one)
+    private void workCardChanged(int changed)
+    {
+        for (int row = 0; row < rows.size(); row++)
+        {
+            if (row == changed || rows.get(row).workCard.isEmpty()) runInRow(row, this::resetUpgradeState);
+        }
+    }
+
+    // The work card's positions in range of the active row's upgrade, if the card is a kind the upgrade uses. Worked
+    // out once and kept until the upgrade or card changes (the card's positions can't change while it's in the
+    // pedestal), so upgrades still need to check what's at each position every time.
     public List<BlockPos> getWorkPositions()
     {
-        if (workPositions == null)
+        UpgradeRow row = row();
+        if (row.workPositions == null)
         {
-            workPositions = List.of();
-            if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && workCard.getItem() instanceof IWorkCard card)
+            row.workPositions = List.of();
+            ItemStack card = getWorkCard();
+            if (row.upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && card.getItem() instanceof IWorkCard workCard)
             {
-                WorkCardType wanted = pedestalUpgrade.getWorkCardType(upgrade);
-                if (wanted != null && wanted.accepts(card.getWorkCardType()))
+                WorkCardType wanted = pedestalUpgrade.getWorkCardType(row.upgrade);
+                if (wanted != null && wanted.accepts(workCard.getWorkCardType()))
                 {
-                    workPositions = List.copyOf(card.getPositions(workCard, this, pedestalUpgrade.getWorkRange(this, upgrade)));
+                    row.workPositions = List.copyOf(workCard.getPositions(card, this, pedestalUpgrade.getWorkRange(this, row.upgrade)));
                 }
             }
         }
-        return workPositions;
+        return row.workPositions;
     }
 
-    // IWorkCardHolder: with require_sized_area on, an area card's box may be no bigger than the upgrade's area size
+    // IWorkCardHolder: with require_sized_area on, an area card's box may be no bigger than the active row's
+    // upgrade's area size
     @Override
     public int getMaxAreaSize()
     {
-        if (!Config.REQUIRE_SIZED_AREA.getAsBoolean() || !(upgrade.getItem() instanceof ItemUpgradeBase base)) return -1;
-        return base.getAreaSize(this, upgrade);
+        if (!Config.REQUIRE_SIZED_AREA.getAsBoolean() || !(row().upgrade.getItem() instanceof ItemUpgradeBase base)) return -1;
+        return base.getAreaSize(this, row().upgrade);
     }
 
-    // An area work card's box (for finding entities), if the upgrade uses it and it's in range
+    // An area work card's box (for finding entities), if the active row's upgrade uses it and it's in range
     public Optional<AABB> getWorkArea()
     {
-        if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && workCard.getItem() instanceof IWorkCard card)
+        ItemStack card = getWorkCard();
+        if (row().upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && card.getItem() instanceof IWorkCard workCard)
         {
-            WorkCardType wanted = pedestalUpgrade.getWorkCardType(upgrade);
-            if (wanted != null && wanted.accepts(card.getWorkCardType()))
+            WorkCardType wanted = pedestalUpgrade.getWorkCardType(row().upgrade);
+            if (wanted != null && wanted.accepts(workCard.getWorkCardType()))
             {
-                return card.getArea(workCard, this, pedestalUpgrade.getWorkRange(this, upgrade));
+                return workCard.getArea(card, this, pedestalUpgrade.getWorkRange(this, row().upgrade));
             }
         }
         return Optional.empty();
     }
 
-    // How far the work card's positions may be from the pedestal: the upgrade's work range if it uses a work card,
-    // otherwise the tier's work range (what a card gets once an upgrade that uses one goes in)
+    // How far the work card's positions may be from the pedestal: the active row's upgrade's work range if it uses a
+    // work card, otherwise the tier's work range (what a card gets once an upgrade that uses one goes in)
     public int getWorkRange()
     {
+        ItemStack upgrade = row().upgrade;
         if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && pedestalUpgrade.getWorkCardType(upgrade) != null)
         {
             return pedestalUpgrade.getWorkRange(this, upgrade);
@@ -707,41 +923,63 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         return getTierValues().workRange().getAsInt();
     }
 
-    // The work card's saved positions further away than getWorkRange (upgrades skip them). Empty without a card.
+    // The largest work range of any row (the linking tool's range edges show this one)
+    public int getLargestWorkRange()
+    {
+        int largest = 0;
+        for (int row = 0; row < rows.size(); row++) largest = Math.max(largest, inRow(row, this::getWorkRange));
+        return largest;
+    }
+
+    // The active row's work card's saved positions further away than getWorkRange (upgrades skip them). Empty
+    // without a card.
     // Stream.filter(...).toList(): keeps the positions the test is true for, as an unmodifiable list (Java 16+).
     public List<BlockPos> getWorkCardPositionsOutOfRange()
     {
-        if (!(workCard.getItem() instanceof WorkCardItem)) return List.of();
+        ItemStack card = getWorkCard();
+        if (!(card.getItem() instanceof WorkCardItem)) return List.of();
         int range = getWorkRange();
-        return WorkCardItem.getStoredPositions(workCard).stream().filter(pos -> !isInRange(pos, range)).toList();
+        return WorkCardItem.getStoredPositions(card).stream().filter(pos -> !isInRange(pos, range)).toList();
     }
 
     // ---- Ghost items ----
 
+    // The active row's ghost items
     public List<GhostItem> getGhosts()
     {
-        return ghosts;
+        return row().ghosts;
     }
 
-    // Replaces the ghost items; clients are only sent an update when they actually changed
+    // Every row's ghost items together (what the renderer shows)
+    public List<GhostItem> getAllGhosts()
+    {
+        if (rows.size() == 1) return rows.getFirst().ghosts;
+        List<GhostItem> all = new ArrayList<>();
+        for (UpgradeRow row : rows) all.addAll(row.ghosts);
+        return all;
+    }
+
+    // Replaces the active row's ghost items; clients are only sent an update when they actually changed
     public void setGhosts(List<GhostItem> newGhosts)
     {
-        if (GhostItem.same(ghosts, newGhosts)) return;
-        ghosts = List.copyOf(newGhosts);
+        if (GhostItem.same(row().ghosts, newGhosts)) return;
+        row().ghosts = List.copyOf(newGhosts);
         update();
     }
 
     // ---- Fake player ----
 
-    // The player the upgrade acts as, standing on the pedestal. Made again when the upgrade changes (new owner).
+    // The player the active row's upgrade acts as, standing on the pedestal. Made again when the upgrade changes
+    // (new owner). Each row has its own, so two upgrades never share a held tool.
     public PedestalFakePlayer getFakePlayer(ServerLevel serverLevel)
     {
-        if (fakePlayer == null || fakePlayer.level() != serverLevel)
+        UpgradeRow row = row();
+        if (row.fakePlayer == null || row.fakePlayer.level() != serverLevel)
         {
-            fakePlayer = new PedestalFakePlayer(serverLevel, upgrade.get(PedestalDataComponents.UPGRADE_OWNER.get()));
+            row.fakePlayer = new PedestalFakePlayer(serverLevel, row.upgrade.get(PedestalDataComponents.UPGRADE_OWNER.get()));
         }
-        fakePlayer.standOn(worldPosition);
-        return fakePlayer;
+        row.fakePlayer.standOn(worldPosition);
+        return row.fakePlayer;
     }
 
     // ---- Particles (1.20 sent its own particle packets; vanilla's dust particle takes any colour) ----
@@ -909,8 +1147,13 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
     {
         if (!(level instanceof ServerLevel serverLevel)) return;
 
-        // Once a second: item stacks and fluid tanks follow the tier's config, so config changes apply on the fly
-        if (serverLevel.getGameTime() % 20 == 0) resizeStorages(true);
+        // Once a second: item stacks, fluid tanks and upgrade rows follow the tier's config, so config changes apply
+        // on the fly
+        if (serverLevel.getGameTime() % 20 == 0)
+        {
+            resizeStorages(true);
+            resizeRows(true);
+        }
 
         // Every half second at most: send clients the fluid / energy / experience changes (onStorageChanged)
         if (clientUpdatePending && serverLevel.getGameTime() % 10 == 0)
@@ -919,9 +1162,11 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
             update();
         }
 
-        if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade)
+        // Every row's upgrade, each in its own row (so it sees its own tool, card, filter and data)
+        for (int row = 0; row < rows.size(); row++)
         {
-            pedestalUpgrade.tick(serverLevel, this, upgrade);
+            ItemStack upgrade = rows.get(row).upgrade;
+            if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade) runInRow(row, () -> pedestalUpgrade.tick(serverLevel, this, upgrade));
         }
 
         if (links.isEmpty()) return;
@@ -1075,16 +1320,41 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         ValueOutput storageOutput = output.child("storage");
         storages.forEach((type, storage) -> storage.serialize(storageOutput.child(type.getId().toString())));
         if (!links.isEmpty()) output.store("links", BlockPos.CODEC.listOf(), links);
-        if (!filter.isEmpty()) output.store("filter", ItemStack.CODEC, filter);
-        if (!upgrade.isEmpty()) output.store("upgrade", ItemStack.CODEC, upgrade);
-        if (!tool.isEmpty()) output.store("tool", ItemStack.CODEC, tool);
-        if (!workCard.isEmpty()) output.store("work_card", ItemStack.CODEC, workCard);
+        // Row 0 is saved where a one-row pedestal always kept its parts (so older saves load into it), the others
+        // under upgrade_row_<n>
+        if (rows.size() > 1) output.putInt("upgrade_rows", rows.size());
+        for (int index = 0; index < rows.size(); index++)
+        {
+            UpgradeRow row = rows.get(index);
+            if (index > 0 && row.isEmpty() && row.upgradeData.isEmpty() && row.ghosts.isEmpty()) continue;
+            saveRow(index == 0 ? output : output.child("upgrade_row_" + index), row);
+        }
         augments.forEach(type -> output.putBoolean("augment_" + type.key(), true));
         if (diffuserMode > 0) output.putInt("diffuser_mode", diffuserMode);
         if (roundRobinNext > 0) output.putInt("round_robin_next", roundRobinNext);
-        if (!ghosts.isEmpty()) output.store("ghosts", GhostItem.CODEC.listOf(), ghosts);
-        if (!upgradeData.isEmpty()) output.store("upgrade_data", CompoundTag.CODEC, upgradeData);
         tints.save(output);
+    }
+
+    private static void saveRow(ValueOutput output, UpgradeRow row)
+    {
+        if (!row.filter.isEmpty()) output.store("filter", ItemStack.CODEC, row.filter);
+        if (!row.upgrade.isEmpty()) output.store("upgrade", ItemStack.CODEC, row.upgrade);
+        if (!row.tool.isEmpty()) output.store("tool", ItemStack.CODEC, row.tool);
+        if (!row.workCard.isEmpty()) output.store("work_card", ItemStack.CODEC, row.workCard);
+        if (!row.ghosts.isEmpty()) output.store("ghosts", GhostItem.CODEC.listOf(), row.ghosts);
+        if (!row.upgradeData.isEmpty()) output.store("upgrade_data", CompoundTag.CODEC, row.upgradeData);
+    }
+
+    private static UpgradeRow loadRow(ValueInput input)
+    {
+        UpgradeRow row = new UpgradeRow();
+        row.filter = input.read("filter", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        row.upgrade = input.read("upgrade", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        row.tool = input.read("tool", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        row.workCard = input.read("work_card", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        row.ghosts = input.read("ghosts", GhostItem.CODEC.listOf()).orElse(List.of());
+        row.upgradeData = input.read("upgrade_data", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        return row;
     }
 
     @Override
@@ -1106,13 +1376,17 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         resizeStorages(false);
         links.clear();
         input.read("links", BlockPos.CODEC.listOf()).ifPresent(links::addAll);
-        filter = input.read("filter", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-        upgrade = input.read("upgrade", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-        tool = input.read("tool", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-        workCard = input.read("work_card", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-        ghosts = input.read("ghosts", GhostItem.CODEC.listOf()).orElse(List.of());
-        upgradeData = input.read("upgrade_data", CompoundTag.CODEC).orElseGet(CompoundTag::new);
-        workPositions = null;
+        // Fresh rows each time (work positions and fake players are never saved, so they start over too). A row with
+        // nothing saved loads empty: ValueInput#child is an Optional, map turns a present one into a row.
+        rows.clear();
+        activeRow = 0;
+        int savedRows = Math.clamp(input.getIntOr("upgrade_rows", 1), 1, Config.TierValues.MAX_UPGRADE_ROWS);
+        rows.add(loadRow(input));
+        for (int index = 1; index < savedRows; index++)
+        {
+            rows.add(input.child("upgrade_row_" + index).map(BasePedestalBlockEntity::loadRow).orElseGet(UpgradeRow::new));
+        }
+        resizeRows(false);
         tints.load(input);
     }
 

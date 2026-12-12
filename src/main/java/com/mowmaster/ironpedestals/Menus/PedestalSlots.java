@@ -45,22 +45,29 @@ public final class PedestalSlots
         }
     }
 
-    // An upgrade / tool / work card / filter / augment slot: one item, only what the part takes (PedestalPart)
+    // An upgrade / tool / work card / filter slot of one upgrade row: one item, only what the part takes (PedestalPart)
     public static class Part extends Slot
     {
         private final PedestalPart part;
+        private final int row;
         private final BooleanSupplier active;
 
-        public Part(Container container, PedestalPart part, int x, int y, BooleanSupplier active)
+        public Part(Container container, PedestalPart part, int row, int x, int y, BooleanSupplier active)
         {
-            super(container, part.ordinal(), x, y);
+            super(container, PedestalPartsContainer.slotFor(row, part), x, y);
             this.part = part;
+            this.row = row;
             this.active = active;
         }
 
         public PedestalPart getPart()
         {
             return part;
+        }
+
+        public int getRow()
+        {
+            return row;
         }
 
         @Override

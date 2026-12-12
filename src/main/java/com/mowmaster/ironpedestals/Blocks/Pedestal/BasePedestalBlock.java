@@ -1,17 +1,15 @@
 package com.mowmaster.ironpedestals.Blocks.Pedestal;
 
-import com.mowmaster.mowlib.filter.ITransportFilter;
 import com.mowmaster.mowlib.registry.MowLibItems;
 import com.mowmaster.mowlib.storage.StorageInteractions;
 import com.mowmaster.mowlib.tint.IColorableBlock;
 import com.mowmaster.mowlib.tint.ITintHolder;
 import com.mowmaster.mowlib.util.CBPixelBox;
-import com.mowmaster.mowlib.workcard.IWorkCard;
 import com.mowmaster.ironpedestals.Blocks.libBlockEntityRegistry;
 import com.mowmaster.ironpedestals.Menus.PedestalMenu;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import com.mowmaster.ironpedestals.Items.ItemRegistry;
 import com.mowmaster.ironpedestals.Items.Tools.LinkingToolItem;
-import com.mowmaster.ironpedestals.api.upgrade.IPedestalUpgrade;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -61,10 +59,12 @@ import java.util.Map;
 // and how much it moves, how much it holds, its range and its undyed colour.
 // Ported from 1.20: the colour now lives in the block entity (ITintHolder) instead of three blockstate properties,
 // so it can be any RGB colour and dyes mix like CrystalBlocks' blocks.
-// Controls (as in 1.20): right-click inserts the held item (buckets fill/empty the tank), left-click takes one out
-// (sneak: the whole stack). Empty hand: right-click shows the items, sneak + right-click shows everything else.
-// In the MAIN hand, right-click: a dye or the Color Palette colours it; anything else goes in.
-// In the OFFHAND, applied on right-click: a filter, an upgrade, a work card or a tool (each goes in), a dye, glowstone.
+// Controls: right-click opens the menu (items go in and out there, fluids through its tank gauges), whatever is in
+// the main hand; sneak + right-click with empty hands shows everything in chat. Left-click takes an item out (sneak:
+// the whole stack).
+// Except, on right-click: a dye or the Color Palette in the MAIN hand colours it; the linking tool links.
+// In the OFFHAND, applied on right-click: a filter, an upgrade, a work card or a tool goes into the first upgrade row
+// with that slot free (all full: the menu opens instead), a dye colours it, glowstone lights it.
 // In the OFFHAND, applied on left-click (each takes its thing out): the filter tool, the upgrade tool, the tool
 // swapper (the tool), the work card tool, glowstone (the light).
 public class BasePedestalBlock extends Block implements IColorableBlock, SimpleWaterloggedBlock
@@ -215,33 +215,13 @@ public class BasePedestalBlock extends Block implements IColorableBlock, SimpleW
         // IColorableBlock#dyeColorOf knows all three; tryDyeBlock mixes like leather armour and uses nothing up.
         if (IColorableBlock.dyeColorOf(stack) != null) return tryDyeBlock(stack, state, level, pos, player, hitResult);
 
+        // A filter, upgrade, work card or tool in the offhand goes into the first row with that slot free (each row
+        // takes one of each). If every row's slot is taken, the click opens the menu like any other.
         ItemStack offhand = player.getOffhandItem();
-
-        // Filter in the offhand: put it in (one filter per pedestal; the filter tool takes it out)
-        if (offhand.getItem() instanceof ITransportFilter && level.getBlockEntity(pos) instanceof BasePedestalBlockEntity pedestal)
+        PedestalPart part = PedestalPart.of(offhand);
+        if (part != null && level.getBlockEntity(pos) instanceof BasePedestalBlockEntity pedestal && pedestal.firstFreeRow(part) >= 0)
         {
-            if (!level.isClientSide())
-            {
-                if (pedestal.hasFilter()) return InteractionResult.FAIL;
-                StorageInteractions.insertFilter(player, pedestal);
-            }
-            return InteractionResult.SUCCESS;
-        }
-
-        // Upgrade, work card or tool in the offhand: put it in (one of each per pedestal)
-        if (offhand.getItem() instanceof IPedestalUpgrade && level.getBlockEntity(pos) instanceof BasePedestalBlockEntity pedestal)
-        {
-            if (!level.isClientSide() && !pedestal.insertUpgrade(offhand, player)) return InteractionResult.FAIL;
-            return InteractionResult.SUCCESS;
-        }
-        if (offhand.getItem() instanceof IWorkCard && level.getBlockEntity(pos) instanceof BasePedestalBlockEntity pedestal)
-        {
-            if (!level.isClientSide() && !pedestal.insertWorkCard(offhand)) return InteractionResult.FAIL;
-            return InteractionResult.SUCCESS;
-        }
-        if (BasePedestalBlockEntity.isAllowedTool(offhand) && level.getBlockEntity(pos) instanceof BasePedestalBlockEntity pedestal)
-        {
-            if (!level.isClientSide() && !pedestal.insertTool(offhand)) return InteractionResult.FAIL;
+            if (!level.isClientSide()) part.putInFirstFree(pedestal, offhand, player);
             return InteractionResult.SUCCESS;
         }
 
@@ -263,28 +243,13 @@ public class BasePedestalBlock extends Block implements IColorableBlock, SimpleW
             return InteractionResult.SUCCESS;
         }
 
-        // Empty hand: let useWithoutItem show what's inside
-        if (stack.isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
-
-        // Anything else in the main hand goes into the pedestal
-        if (level.getBlockEntity(pos) instanceof BasePedestalBlockEntity pedestal)
-        {
-            if (!level.isClientSide())
-            {
-                // Buckets and other fluid containers fill from / empty into the pedestal's tank first
-                // (NeoForge's helper does the swap in the player's hand and plays the sound)
-                if (StorageInteractions.useFluidContainer(player, hand, level, pos)) return InteractionResult.SUCCESS;
-
-                // As much of the held stack as fits; creative players keep theirs
-                if (StorageInteractions.insertHeld(player, hand, pedestal.getItemStorage()) == 0) return InteractionResult.FAIL;
-            }
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
+        // Anything else: the menu. TRY_WITH_EMPTY_HAND tells vanilla to go on to useWithoutItem (below) as if the hand
+        // were empty, which opens it.
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    // Empty main hand: the pedestal's menu (its stacks, upgrade, tool, filter, work card, augments, links, and the
-    // player's inventory), or (sneaking) the fluid, energy and experience in chat. Menus are opened by the server;
+    // The pedestal's menu (its stacks, upgrade rows, augments, links, and the player's inventory), or (sneaking,
+    // which only gets here with empty hands) the fluid, energy and experience in chat. Menus are opened by the server;
     // openMenu(provider, pos) also sends the position, so the client's menu finds the same pedestal.
     @Override
     protected @NotNull InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult)
@@ -318,25 +283,26 @@ public class BasePedestalBlock extends Block implements IColorableBlock, SimpleW
         // Filter tool in the offhand: take the filter out (or say there isn't one)
         if (level.getBlockEntity(pos) instanceof BasePedestalBlockEntity filterHolder && StorageInteractions.removeFilter(player, filterHolder)) return;
 
-        // Upgrade tool / tool swapper / work card tool in the offhand: take the upgrade / tool / work card out
+        // Upgrade tool / tool swapper / work card tool in the offhand: take the upgrade / tool / work card out (of the
+        // last row that has one; the filter tool likewise)
         if (level.getBlockEntity(pos) instanceof BasePedestalBlockEntity pedestal)
         {
             ItemStack offhand = player.getOffhandItem();
             if (offhand.is(ItemRegistry.TOOL_UPGRADETOOL.get()))
             {
-                if (pedestal.hasUpgrade()) giveToPlayer(player, pedestal.removeUpgrade());
+                if (pedestal.lastFilledRow(PedestalPart.UPGRADE) >= 0) giveToPlayer(player, pedestal.removeUpgrade());
                 else player.sendOverlayMessage(Component.translatable("ironpedestals.tool_upgrade_missing"));
                 return;
             }
             if (offhand.is(ItemRegistry.TOOL_TOOLSWAPPER.get()))
             {
-                if (pedestal.hasTool()) giveToPlayer(player, pedestal.removeTool());
+                if (pedestal.lastFilledRow(PedestalPart.TOOL) >= 0) giveToPlayer(player, pedestal.removeTool());
                 else player.sendOverlayMessage(Component.translatable("ironpedestals.tool_tool_missing"));
                 return;
             }
             if (offhand.is(MowLibItems.TOOL_WORK.get()))
             {
-                if (pedestal.hasWorkCard()) giveToPlayer(player, pedestal.removeWorkCard());
+                if (pedestal.lastFilledRow(PedestalPart.WORK_CARD) >= 0) giveToPlayer(player, pedestal.removeWorkCard());
                 else player.sendOverlayMessage(Component.translatable("ironpedestals.tool_workcard_missing"));
                 return;
             }

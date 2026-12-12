@@ -30,8 +30,9 @@ import java.util.List;
 // entity (PedestalMenu(id, inventory, pedestal)), the client's from the position the server sends (fromNetwork),
 // reading the client's copy of the same block entity. Vanilla then keeps the slots in step.
 //
-// Slot order (quickMoveStack relies on it): the pedestal's stacks, the 4 parts (PedestalPart order), then the
-// player's 27 inventory slots and 9 hotbar slots. Stacks past the first 27 are on further pages: only the shown
+// Slot order (quickMoveStack relies on it): the pedestal's stacks, the 4 parts (PedestalPart order) of each upgrade
+// row, row after row, then the player's 27 inventory slots and 9 hotbar slots. Each upgrade row is a line of slots
+// from PARTS_Y down (the augment buttons sit at the end of the first); the inventory moves down one line per extra row. Stacks past the first 27 are on further pages: only the shown
 // page's slots are active (the screen picks the page; it's client-only, the server doesn't need it).
 public class PedestalMenu extends AbstractContainerMenu
 {
@@ -42,14 +43,20 @@ public class PedestalMenu extends AbstractContainerMenu
     public static final int ITEMS_X = 8;
     public static final int ITEMS_Y = 18;
     public static final int PARTS_Y = 80;
+    // One upgrade row's line of slots, and where the row's number is written (only with more than one row)
+    public static final int ROW_HEIGHT = 18;
+    public static final int ROW_LABEL_X = 84;
     public static final int AUGMENTS_X = 116;
-    public static final int INVENTORY_Y = 112;
+    // With one upgrade row; inventoryY() and height() add the extra rows
+    private static final int INVENTORY_Y = 112;
     public static final int WIDTH = 176;
-    public static final int HEIGHT = 194;
+    private static final int HEIGHT = 194;
     private static final int PARTS = PedestalPart.values().length;
 
     private final BasePedestalBlockEntity pedestal;
     private final int storageSize;
+    // How many upgrade rows the pedestal's tier has (fixed for the menu's life: a change closes it, see stillValid)
+    private final int upgradeRows;
     private int page;
 
     public PedestalMenu(int containerId, Inventory inventory, BasePedestalBlockEntity pedestal)
@@ -70,15 +77,22 @@ public class PedestalMenu extends AbstractContainerMenu
             addSlot(new PedestalSlots.Storage(storage, storage::set, index, x, y, () -> page == slotPage));
         }
 
-        // Upgrade, tool, filter, then the work card (shown only while the upgrade uses one, or one is in)
-        PedestalPartsContainer parts = new PedestalPartsContainer(pedestal, inventory.player);
-        addSlot(new PedestalSlots.Part(parts, PedestalPart.UPGRADE, ITEMS_X, PARTS_Y, () -> true));
-        addSlot(new PedestalSlots.Part(parts, PedestalPart.TOOL, ITEMS_X + 18, PARTS_Y, () -> true));
-        addSlot(new PedestalSlots.Part(parts, PedestalPart.WORK_CARD, ITEMS_X + 54, PARTS_Y, this::showsWorkCard));
-        addSlot(new PedestalSlots.Part(parts, PedestalPart.FILTER, ITEMS_X + 36, PARTS_Y, () -> true));
+        // Each upgrade row: upgrade, tool, filter, then the work card (shown only while that row's upgrade uses one,
+        // or the row has one, so it can come out). The slots are added in PedestalPart order (container slot order).
+        this.upgradeRows = pedestal.getUpgradeRowCount();
+        PedestalPartsContainer parts = new PedestalPartsContainer(pedestal, upgradeRows, inventory.player);
+        for (int row = 0; row < upgradeRows; row++)
+        {
+            int y = PARTS_Y + row * ROW_HEIGHT;
+            int partRow = row; // a lambda can only use variables that never change ("effectively final"); row does
+            addSlot(new PedestalSlots.Part(parts, PedestalPart.UPGRADE, row, ITEMS_X, y, () -> true));
+            addSlot(new PedestalSlots.Part(parts, PedestalPart.TOOL, row, ITEMS_X + 18, y, () -> true));
+            addSlot(new PedestalSlots.Part(parts, PedestalPart.WORK_CARD, row, ITEMS_X + 54, y, () -> showsWorkCard(partRow)));
+            addSlot(new PedestalSlots.Part(parts, PedestalPart.FILTER, row, ITEMS_X + 36, y, () -> true));
+        }
 
         // The player's inventory and hotbar (vanilla's helper: 3 rows, then the hotbar 4 pixels lower)
-        addStandardInventorySlots(inventory, ITEMS_X, INVENTORY_Y);
+        addStandardInventorySlots(inventory, ITEMS_X, inventoryY());
     }
 
     // The client's menu: the server wrote the pedestal's position after the menu id (IMenuTypeExtension#create).
@@ -96,6 +110,22 @@ public class PedestalMenu extends AbstractContainerMenu
     public BasePedestalBlockEntity getPedestal()
     {
         return pedestal;
+    }
+
+    public int getUpgradeRows()
+    {
+        return upgradeRows;
+    }
+
+    // Where the player's inventory starts, and the whole menu's height: one slot line lower per extra upgrade row
+    public int inventoryY()
+    {
+        return INVENTORY_Y + (upgradeRows - 1) * ROW_HEIGHT;
+    }
+
+    public int height()
+    {
+        return HEIGHT + (upgradeRows - 1) * ROW_HEIGHT;
     }
 
     // ---- Pages of item stacks (client) ----
@@ -120,12 +150,13 @@ public class PedestalMenu extends AbstractContainerMenu
         return storageSize;
     }
 
-    // The work card slot is only there while the upgrade uses work cards (or a card is in, so it can come out)
-    public boolean showsWorkCard()
+    // A row's work card slot is only there while its upgrade uses work cards (or the row has a card, so it can come
+    // out). Without a card of its own, that upgrade uses the first row's card that there is.
+    public boolean showsWorkCard(int row)
     {
-        ItemStack upgrade = pedestal.getUpgrade();
+        ItemStack upgrade = pedestal.getUpgrade(row);
         boolean usesCard = upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && pedestalUpgrade.getWorkCardType(upgrade) != null;
-        return usesCard || pedestal.hasWorkCard();
+        return usesCard || !pedestal.getWorkCard(row).isEmpty();
     }
 
     // ---- The augment buttons ----
@@ -192,7 +223,7 @@ public class PedestalMenu extends AbstractContainerMenu
 
     // ---- Shift-click ----
 
-    // From the player: into the matching empty part slots first (upgrade, tool, filter, work card), then
+    // From the player: into the matching empty part slots first (upgrade, tool, filter, work card; first row first), then
     // into the pedestal's stacks. From the pedestal: into the player's inventory, one normal stack at a time (vanilla
     // repeats a shift-click while it keeps returning the same item, so a big pedestal slot empties in one click).
     @Override
@@ -201,7 +232,7 @@ public class PedestalMenu extends AbstractContainerMenu
         Slot slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
         int partsStart = storageSize;
-        int inventoryStart = partsStart + PARTS;
+        int inventoryStart = partsStart + PARTS * upgradeRows;
         int end = inventoryStart + 36;
 
         if (index < inventoryStart)
@@ -232,14 +263,15 @@ public class PedestalMenu extends AbstractContainerMenu
         return ItemStack.EMPTY;
     }
 
-    // Open while the pedestal is there, the player is close, and its storage still has the size the menu was made
-    // with (a tier config change can resize it; the slots would no longer line up)
+    // Open while the pedestal is there, the player is close, and its storage and upgrade rows still have the sizes
+    // the menu was made with (a tier config change can resize them; the slots would no longer line up)
     @Override
     public boolean stillValid(Player player)
     {
         return !pedestal.isRemoved()
                 && player.level().getBlockEntity(pedestal.getBlockPos()) == pedestal
                 && player.distanceToSqr(Vec3.atCenterOf(pedestal.getBlockPos())) <= 64
-                && pedestal.getItemStorage().size() == storageSize;
+                && pedestal.getItemStorage().size() == storageSize
+                && pedestal.getUpgradeRowCount() == upgradeRows;
     }
 }
