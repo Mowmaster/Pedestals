@@ -4,9 +4,12 @@ import com.mowmaster.mowlib.transport.ExperienceTransportType;
 import com.mowmaster.mowlib.transport.TransportTypes;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
 import com.mowmaster.ironpedestals.Config;
+import com.mowmaster.ironpedestals.IronPedestalReferences;
 import com.mowmaster.ironpedestals.Items.Upgrades.ItemUpgradeBase;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeModifiers;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +25,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
 // A furnace that uses energy (1.20's smelter, smoker and blast furnace upgrades are this one class with a different
@@ -50,6 +54,14 @@ public class ItemUpgradeCooking<T extends AbstractCookingRecipe> extends ItemUpg
     protected int speedMultiplier()
     {
         return Config.FURNACE_SPEED_MULTIPLIER.getAsInt();
+    }
+
+    // "Requires Energy: 20 FE per tick of cooking" (the config value; nothing if it's set to 0)
+    @Override
+    protected void appendEnergyUse(ItemStack upgrade, Consumer<Component> tooltip)
+    {
+        int cost = energyPerTick.getAsInt();
+        if (cost > 0) tooltip.accept(Component.translatable(IronPedestalReferences.MODID + ".upgrade_tooltip_energy_per_tick", cost).withStyle(ChatFormatting.RED));
     }
 
     @Override

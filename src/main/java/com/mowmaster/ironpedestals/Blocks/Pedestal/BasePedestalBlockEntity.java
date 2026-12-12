@@ -16,6 +16,7 @@ import com.mowmaster.mowlib.transport.TransportStorage;
 import com.mowmaster.mowlib.transport.TransportStorageHost;
 import com.mowmaster.mowlib.transport.TransportType;
 import com.mowmaster.mowlib.transport.TransportTypes;
+import com.mowmaster.mowlib.items.workcards.WorkCardItem;
 import com.mowmaster.mowlib.workcard.IWorkCard;
 import com.mowmaster.mowlib.workcard.IWorkCardHolder;
 import com.mowmaster.mowlib.workcard.WorkCardType;
@@ -693,6 +694,26 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
             }
         }
         return Optional.empty();
+    }
+
+    // How far the work card's positions may be from the pedestal: the upgrade's work range if it uses a work card,
+    // otherwise the tier's work range (what a card gets once an upgrade that uses one goes in)
+    public int getWorkRange()
+    {
+        if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade && pedestalUpgrade.getWorkCardType(upgrade) != null)
+        {
+            return pedestalUpgrade.getWorkRange(this, upgrade);
+        }
+        return getTierValues().workRange().getAsInt();
+    }
+
+    // The work card's saved positions further away than getWorkRange (upgrades skip them). Empty without a card.
+    // Stream.filter(...).toList(): keeps the positions the test is true for, as an unmodifiable list (Java 16+).
+    public List<BlockPos> getWorkCardPositionsOutOfRange()
+    {
+        if (!(workCard.getItem() instanceof WorkCardItem)) return List.of();
+        int range = getWorkRange();
+        return WorkCardItem.getStoredPositions(workCard).stream().filter(pos -> !isInRange(pos, range)).toList();
     }
 
     // ---- Ghost items ----

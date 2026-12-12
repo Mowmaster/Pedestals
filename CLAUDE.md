@@ -1,4 +1,4 @@
-NeoForge 26.3.0.94, Minecraft 26.3, Java 25. Used NeoForge-26x version of Pedestals as a Basis. I'm coming from 1.20 and JDK 8. Explain new APIs and modern Java features as you use them. I copy code in myself, so give complete, clearly placed snippets.
+Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoForge 26.3.0.94 (Minecraft 26.3, the main version) and NeoForge 26.1.2.122 (Minecraft 26.1.2), Java 25. Used NeoForge-26x version of Pedestals as a Basis. I'm coming from 1.20 and JDK 8. Explain new APIs and modern Java features as you use them. I copy code in myself, so give complete, clearly placed snippets.
 
 ## Project state
 - Transport types are MowLib's (`com.mowmaster.mowlib.transport`: `TransportType`, `TransportTypes` ITEMS/FLUIDS/ENERGY/EXPERIENCE, ids `mowlib:*`). Pedestals' own numbers per type (link rate, capacity, augment bonuses, capacity modifier, upgrade rates) are in `Transport/PedestalTransportRules` (built-in rules registered in common setup; add-on types register their own, or get rate/capacity 0). The pedestal answers `TransportStorageHost#getCapacity` from those rules. `PedestalTransportTypeAliases` keeps the old `pedestals:items`... ids as aliases.
@@ -15,6 +15,18 @@ NeoForge 26.3.0.94, Minecraft 26.3, Java 25. Used NeoForge-26x version of Pedest
 - Augments (`Items/Augments/AugmentType`): no items any more; on/off switches on the pedestal (`EnumSet`, saved as `augment_<key>` booleans; old item-saves load as on) plus `diffuserMode` (0-6). Switched with the menu's three buttons (icons = the old item textures in `textures/item/augments/`, faded when off): `PedestalMenu#clickMenuButton` ids 0-2 toggle, `CYCLE_DIFFUSER` (right-click on the diffuser) next mode. Round robin, particle & render diffuser, collision.
 - Pedestal menu (`Menus/PedestalMenu`, `PedestalMenus.PEDESTAL` via `IMenuTypeExtension.create`; empty-hand right-click opens it on the server with `player.openMenu(provider, pos)`; sneak = chat summary). Slots: the pedestal's stacks (`PedestalSlots.Storage`, NeoForge `ResourceHandlerSlot` over `PedestalItemStorage::set`, pages of 27, take capped at one normal stack), the 4 parts (`PedestalPart`: upgrade, tool, work card (active only if used), filter) through `PedestalPartsContainer` (reads/writes the block entity; only the server changes it), then player inventory. Shift-click from the player: parts first, then storage. Screen `ClientSide/PedestalScreen` (`AbstractContainerScreen`, MowLib's `reading_paper`, faded ghost items in empty part slots, augment buttons, gauges for the other storages (`PedestalMenu#gauges`: one per fluid tank, then energy, experience, add-on types; column right of the item grid, tick marks, fluid sprite + tint, hover = `describeStored`; a fluid gauge clicked with a bucket/tank on the cursor -> `clickMenuButton(FLUID_TANK + tank)` fills/empties through MowLib `cursorAccess` + `move`), link list on a second paper with outline toggles). Outlines: `ClientSide/PedestalOutlines` (client state per dimension; `ExtractLevelRenderStateEvent` -> render data, `SubmitCustomGeometryEvent` -> `submitShapeOutline` with `RenderTypes.lines()`).
 - Linking (`Items/Tools/LinkingToolItem`, one tool; `tool_linkingtoolbackwards` is an alias of it): right-click saves a pedestal for one link, sneak + right-click saves it for many (`ironpedestals:link_sticky`; again / in the air clears), right-click another pedestal links (toggle). Mode = MowLib `IActivatable` (activation key; `mowlib:activated` = Receive From: clicked sends to saved; default Send To: saved sends to clicked). A pair links one way only (`BasePedestalBlockEntity#addLink` removes the reverse; `flipLink` turns it round, both pedestals update). Only the sender stores a link; the menu lists outgoing links plus incoming ones found in `BasePedestalBlockEntity.CLIENT_LOADED` (client set of loaded pedestals, `getClientSenders`). Menu link rows: outline toggle, tint square, direction arrow (flip), coords, red X; actions go through `Menus/PedestalLinkPayload` (registered in `PedestalNetwork`). Beams: `ClientSide/PedestalBeams` while a linking tool is held (beacon-beam render type, `textures/misc/link_beam.png` chevrons sliding sender -> receiver; also saved pedestal <-> hand). Breaking a pedestal removes links to it from loaded pedestals within the largest tier link range (`removeLinksTo`, chunk scan).
+- Work range (`BasePedestalBlockEntity#getWorkRange`: the upgrade's range if it takes a work card, else the tier's).
+  The menu puts a red "!" on the work card slot when saved positions are out of range (`getWorkCardPositionsOutOfRange`,
+  hover = how many). `ClientSide/PedestalRangeEdge`: with a linking tool holding a saved pedestal, blocks on the
+  range's boundary walls near the player get orange outlines once the player is within 3 blocks of a wall.
+- Energy tooltip: `ItemUpgradeBase#appendEnergyUse` (furnaces: FE per cooking tick); FuelCost upgrades (quarry) show
+  "Requires Energy: N FE per operation". The creative tab lists every upgrade at every tier.
+- JEI (optional; `compileOnly` API + `localRuntime` in `build.gradle`, `jei_version`/`jei_version_range` per version,
+  optional dependency in `neoforge.mods.toml`). Plugin in `Compat/jei` (only JEI loads it): pages for the material
+  generator and the attacker/fan mob filters, the Upgrade template recipes on the smithing page
+  (`UpgradeSmithingExtension`), display-only tier-up crafting recipes built from the synced `UpgradeTierRecipe`s,
+  upgrade tiers as JEI subtypes. Recipes reach the client through `Recipes/PedestalRecipeSync` (asks for our types +
+  crafting + smithing) and `ClientSide/ClientRecipes` (keeps the RecipeMap).
 - Transfer particles: `TransportType#sendTransferParticles` (MowLib's payload); every particle call checks `pedestal.canSpawnParticles()`.
 - Pedestal item storage holds one unstackable item (potion) per slot, so potion costs are always 1.
 - Not ported: the manifest tool, range boxes in the renderer. Tool cycling in the crafting grid is gone (only the Pedestals-only cycles are left), to be replaced by right-hand swapping; MowLib now has Dual Handed crafting (`recipes/DualHandedRecipe`) if 1.20's in-world recipes come back.
@@ -23,6 +35,8 @@ NeoForge 26.3.0.94, Minecraft 26.3, Java 25. Used NeoForge-26x version of Pedest
 - Block entity renderers: `extractRenderState` then `submit`; items via `ItemStackRenderState`. `submitNameTag` draws 0.5 above its point, so use `submitText` with your own billboard for floating labels.
 - Transfer API: `ResourceHandler`, `Transaction.openRoot()` (commit or it rolls back), `ResourceHandlerUtil`, `ItemAccess.forPlayerSlot`, `PlayerInventoryWrapper`.
 - Wildcard types (`TransportType<?>`) can't be passed into two places that must agree on `R`; use a small `<R extends Resource>` helper method.
+- Recipes aren't on the client unless asked: `OnDatapackSyncEvent#sendRecipes(types...)` on the server,
+  `RecipesReceivedEvent#getRecipeMap()` on the client (JEI reads it at LOWEST priority).
 - Data maps: `DataMapType.builder(...).build()`, registered in `RegisterDataMapTypesEvent`, read with `holder.getData(type)`.
 - Payloads: record implementing `CustomPacketPayload` with a `Type` and `StreamCodec`, registered in `RegisterPayloadHandlersEvent`. Don't name a record component `type` (clashes with `type()`).
 - Recipes: `RecipeMap` skips inputs whose `isEmpty()` is true; inputs with no items must return false. `SizedIngredient.NESTED_CODEC` is `{"ingredient","count"}`; `ItemStackTemplate` is `{"id","count","components"}`; `RegistryCodecs` is in `net.minecraft.core.registries.codec`.
@@ -31,6 +45,40 @@ NeoForge 26.3.0.94, Minecraft 26.3, Java 25. Used NeoForge-26x version of Pedest
 - Player XP: `Player#totalExperience` is unreliable (levels from commands or spent on enchanting/anvils aren't counted); compute it from `experienceLevel` + `experienceProgress`. `giveExperienceLevels(0)` forces an XP bar resync.
 - Particles: `TrailParticleOption(target, rgb, duration)`; `sendParticles` with count 0 uses the spread values as velocity.
 - `getCraftingRemainder(ItemInstance)` returns an `ItemStackTemplate`.
+
+## Versions (Stonecutter)
+- One set of sources in `src/` builds for every version in `settings.gradle` (`26.3`, `26.1.2`). Each version is a
+  Gradle subproject: `versions/<v>/` holds its `gradle.properties` (Minecraft, NeoForge, version range), its build
+  output and its `run` folder. `build.gradle` runs once per version (shared folders through `rootProject.file`);
+  `stonecutter.gradle` is the root project (active version, the wrapper task). Published as
+  `ironpedestals-<minecraft version>`.
+- `src/` is always written for the active version (`stonecutter.active` in `stonecutter.gradle`). Commit with 26.3
+  active. Never edit that line by hand: switch with the "stonecutter" Gradle tasks ("Set active project to 26.1.2",
+  "Reset active project"), which rewrite `src/` and the line together.
+- Other versions build from a converted copy, made automatically: `./gradlew :26.1.2:build`, `:26.1.2:runClient`.
+- **Every change must compile for both versions.** Write the 26.3 code, then give 26.1.2 its version:
+  - A rename with unique text (a full class name, `Class.method(`, `Enum.VALUE`): a replacement in `build.gradle`'s
+    `stonecutter { replacements.string(...) }`, `replace '<older>', '<newer>'` under the version that introduced the
+    newer text. Never text that is part of other text (`Blocks.COPPER_BLOCK` is part of the 26.3 call).
+  - Anything else: a version comment (`//? if >=26.3 {` ... `//?} else {` ... `//?}`; the inactive side is commented
+    out; Stonecutter writes a one-line else as `//code`, which is fine). Full class names in the older code instead of
+    switching imports; an import that only exists in one version goes in its own `//? if` line.
+  - No datagen package here; if one is added, disable it for `<26.3` in `build.gradle` like MowLib.
+  - Look up 26.1.2 APIs in NeoForge's `26.1.x` branch and the primers (`primers/26.2`, `26.3` say what changed since
+    26.1; config types are in FancyModLoader: compare how each NeoForge branch registers its own). Don't guess.
+- Differences handled so far (26.1.2 side in brackets):
+  - Replacements: `RegistryCodecs` package + `holderSet` (26.3) [`net.minecraft.core.RegistryCodecs`,
+    `homogeneousList`]; `Minecraft.getInstance().gui.setScreen(` (26.2) [`Minecraft.getInstance().setScreen(`];
+    `poseStack.rotate(` (26.3) [`poseStack.mulPose(`]: write rotations as `poseStack.rotate(Axis.YP.rotationDegrees(d))`,
+    not 26.3's `rotateDegrees`; `PushReaction.PUSH_PULL/POPPED/IMMOVEABLE` (26.3) [`NORMAL/DESTROY/BLOCK`];
+    `ModConfig.Type.LOCAL/SYNCED` (26.3) [`COMMON/SERVER`].
+  - Version comments: `PedestalOutlines` (`submitShapeOutline`, 26.2) [`ShapeRenderer.renderShape` into the line
+    buffer]; `ItemUpgradeGenerator` fuel (`COOKING_FUEL` component, 26.3) [`fuel.getBurnTime(RecipeType.SMELTING,
+    level.fuelValues())`]; `ItemUpgradeFertilizer` (`BonemealSource`, 26.3) [no source argument];
+    `PedestalTier.copperBlock()` / `purpleConcrete()` (block collections, 26.2) [`Blocks.COPPER_BLOCK`,
+    `Blocks.PURPLE_CONCRETE`]: use these helpers for those blocks.
+  - MowLib's list (CLAUDE.md "Versions (Stonecutter)" there) has more, e.g. `gui.screen()`, `gui.hud`, swings,
+    `LightCoordsUtil.getLightCoords`.
 
 ## Ideas, not started
 - Sacrifice upgrade Mob mode
@@ -43,7 +91,7 @@ NeoForge 26.3.0.94, Minecraft 26.3, Java 25. Used NeoForge-26x version of Pedest
   `[0.0.5,1.0.0)`. Source: `Mowmaster/MowLib`, branch `NeoForge-26x`; the version this project builds against is
   the tag matching `prefer` in build.gradle. When updating MowLib, read the "Check" lines in its CHANGELOG.md for
   every version since the one we used.
-- This mod is still 26.3 only (not on Stonecutter yet).
+- This mod builds for 26.3 and 26.1.2 like MowLib (see Versions); each version gets its own MowLib artifact.
 - Before writing a shared system (tinting, storage, filters, transport, paging, knapping, bonus drops, tooltips,
   renderers...), clone MowLib and check whether it already exists there. Use it; don't copy it into this mod.
 - Never edit MowLib from this project. If MowLib doesn't have something, make it here or override MowLib's class
@@ -57,11 +105,11 @@ NeoForge 26.3.0.94, Minecraft 26.3, Java 25. Used NeoForge-26x version of Pedest
 
 ## Working with Claude
 - Pull and read the repo only; never commit or push. I handle git. Ignore stop-hook requests to commit or push.
-- I compile and test; never run Gradle.
+- I compile and test both versions; never run Gradle.
 - One file changed: send the changes in chat. Several files: a zip plus a `.diff` in the scratchpad, sent as a file.
 - If I haven't applied earlier changes yet, re-output the full changed files so I don't have to merge them.
 - For simple model fixes (a missing `tintindex`, `#`, texture key), just tell me the line to change; only send a model file when the geometry changes.
-- To check 26.3 APIs, clone the public `neoforged/neoforge` repo (branch `26.3.x`) and read the 26.3 porting primer in `neoforged/.github` (`primers/26.3/index.md`; 26.1 and 26.2 primers cover earlier changes). NeoForge's docs are in the public `neoforged/Documentation` repo (`docs/`).
+- To check APIs, clone the public `neoforged/neoforge` repo (branch `26.3.x`; `26.1.x` for 26.1.2) and read the 26.3 porting primer in `neoforged/.github` (`primers/26.3/index.md`; the 26.2 and 26.3 primers together list what changed since 26.1.2). NeoForge's docs are in the public `neoforged/Documentation` repo (`docs/`).
 
 ## MowLib TODO
 - Nothing open. The earlier list (slot limit + bulk saving, fluid tanks, `dropInWorld` on every tank, linking

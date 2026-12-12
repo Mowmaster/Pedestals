@@ -459,6 +459,7 @@ public abstract class ItemUpgradeBase extends Item implements IPedestalUpgrade
             if (energy > 0) tooltip.accept(Component.translatable(MODID + ".upgrade_tooltip_energy_cost", energy).withStyle(ChatFormatting.RED));
             if (experience > 0) tooltip.accept(Component.translatable(MODID + ".upgrade_tooltip_xp_cost", experience).withStyle(ChatFormatting.GREEN));
         }
+        appendEnergyUse(stack, tooltip);
 
         Config.ToolRules rules = getToolRules();
         if (rules != null && rules.require().getAsBoolean())
@@ -498,6 +499,12 @@ public abstract class ItemUpgradeBase extends Item implements IPedestalUpgrade
                             .withStyle(unlocked ? ChatFormatting.WHITE : ChatFormatting.DARK_GRAY))
                     .withStyle(ChatFormatting.AQUA));
         }
+    }
+
+    // Energy the upgrade needs that isn't a per-operation fuel cost (the furnaces' energy per tick of cooking...),
+    // shown in red like the fuel cost's "Requires Energy" line. Nothing by default.
+    protected void appendEnergyUse(ItemStack upgrade, Consumer<Component> tooltip)
+    {
     }
 
     // "Speed", "Range", "Fluids Capacity"... (ironpedestals.modifier.<name>; capacity modifiers use the type's name)

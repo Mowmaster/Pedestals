@@ -1,5 +1,6 @@
 package com.mowmaster.ironpedestals.QOLHandler;
 
+import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeTier;
 import com.mowmaster.mowlib.registry.MowLibItems;
 import com.mowmaster.ironpedestals.Blocks.BlockRegistry;
 import com.mowmaster.ironpedestals.Items.ItemRegistry;
@@ -20,7 +21,7 @@ public class CreativeTabRegistry
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, IronPedestalReferences.MODID);
 
 
-    // Tools, filters, work cards, upgrades, (empty) storage packets, the pedestal tiers (plain first), then one
+    // Tools, filters, work cards, upgrades (each at every tier), (empty) storage packets, the pedestal tiers (plain first), then one
     // pre-dyed plain pedestal per dye colour (the colour rides on dyed_color)
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> PEDESTALS_TAB = TABS.register("ironpedestals", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.ironpedestals"))
@@ -33,7 +34,11 @@ public class CreativeTabRegistry
                 output.accept(MowLibItems.TOOL_WORK.get());
                 MowLibItems.FILTERS.forEach(filter -> output.accept(filter.get()));
                 ItemRegistry.WORKCARDS.forEach(card -> output.accept(card.get()));
-                ItemRegistry.UPGRADES.forEach(upgrade -> output.accept(upgrade.get()));
+                // Every upgrade at every tier, in a row (tier 0 = no ironpedestals:upgrade_tier component). The tab
+                // tells stacks apart by their components, so each tier is its own entry.
+                ItemRegistry.UPGRADES.forEach(upgrade -> {
+                    for (UpgradeTier tier : UpgradeTier.values()) output.accept(tier.applyTo(new ItemStack(upgrade.get())));
+                });
                 ItemRegistry.PACKETS.forEach(packet -> output.accept(packet.get()));
                 output.accept(ItemRegistry.SACRIFICE.get());
                 output.accept(ItemRegistry.SMITHING_TEMPLATE_UPGRADE.get());

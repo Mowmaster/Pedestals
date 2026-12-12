@@ -92,3 +92,12 @@ side="BOTH"
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+# JEI is optional: without it the mod works the same; with it, the plugin in Compat/jei adds the material generator
+# and mob filter pages, the Upgrade template smithing recipes and the upgrade tier-up recipes.
+[[dependencies.${mod_id}]]
+modId="jei"
+type="optional"
+versionRange="${jei_version_range}"
+ordering="NONE"
+side="CLIENT"

@@ -7,6 +7,7 @@ import com.mowmaster.ironpedestals.IronPedestalReferences;
 import com.mowmaster.ironpedestals.Items.Augments.AugmentType;
 import com.mowmaster.ironpedestals.Menus.PedestalLinkPayload;
 import com.mowmaster.ironpedestals.Menus.PedestalMenu;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import com.mowmaster.ironpedestals.Menus.PedestalSlots;
 import com.mowmaster.mowlib.MowLibReferences;
 import com.mowmaster.mowlib.client.MowLibClientParticles;
@@ -77,6 +78,10 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
     private static final int GAUGE_STEP = 12;
     private static final int GAUGE_HEIGHT = PedestalMenu.ROWS * 18;
     private static final int TICK = 0x993B2A1A;
+    // The "!" on the work card slot when some of its positions are out of range: a red tag over the slot's top right
+    private static final int WARNING_WIDTH = 6;
+    private static final int WARNING_HEIGHT = 9;
+    private static final int WARNING_RED = 0xFFD0302A;
 
     // The left paper's width: the menu's, plus the gauge column
     private final int mainWidth;
@@ -358,9 +363,20 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)
     {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        extractWorkCardWarning(graphics);
         Level level = pedestal().getLevel();
         int row = linkRowAt(mouseX, mouseY);
-        if (row >= 0 && level != null)
+        if (overWorkCardWarning(mouseX, mouseY))
+        {
+            // Over the "!": which positions are too far (before the slot's own item tooltip would show)
+            List<BlockPos> outOfRange = pedestal().getWorkCardPositionsOutOfRange();
+            int total = com.mowmaster.mowlib.items.workcards.WorkCardItem.getStoredPositions(pedestal().getWorkCard()).size();
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable(MODID + ".screen.workcard_out_of_range").withStyle(ChatFormatting.RED));
+            lines.add(Component.translatable(MODID + ".screen.workcard_out_of_range_count", outOfRange.size(), total, pedestal().getWorkRange()));
+            graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
+        }
+        else if (row >= 0 && level != null)
         {
             LinkRow link = shownLinks.get(row);
             boolean on = PedestalOutlines.isShown(level.dimension(), link.other());
@@ -395,6 +411,47 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
             // ironpedestals.screen.slot.<part>: what goes in it
             graphics.setTooltipForNextFrame(font, Component.translatable(MODID + ".screen.slot." + part.getPart().name().toLowerCase(Locale.ROOT)), mouseX, mouseY);
         }
+    }
+
+    // ---- Work card range warning ----
+
+    // The work card slot, if it's showing (only while the upgrade uses a card)
+    private @Nullable Slot workCardSlot()
+    {
+        for (Slot slot : menu.slots)
+        {
+            if (slot instanceof PedestalSlots.Part part && part.getPart() == PedestalPart.WORK_CARD && slot.isActive()) return slot;
+        }
+        return null;
+    }
+
+    // A point on the screen. A record is a small class whose fields (x, y) are set once; Java writes the
+    // constructor, the x() / y() getters, equals and hashCode itself (Java 16+).
+    private record ScreenPos(int x, int y) {}
+
+    // Where the "!" tag goes, or null when the card is fine (or there's no card / slot)
+    private @Nullable ScreenPos workCardWarningPos()
+    {
+        Slot slot = workCardSlot();
+        if (slot == null || pedestal().getWorkCardPositionsOutOfRange().isEmpty()) return null;
+        return new ScreenPos(leftPos + slot.x + 12, topPos + slot.y - 3);
+    }
+
+    private boolean overWorkCardWarning(double mouseX, double mouseY)
+    {
+        ScreenPos pos = workCardWarningPos();
+        return pos != null && mouseX >= pos.x() && mouseX < pos.x() + WARNING_WIDTH && mouseY >= pos.y() && mouseY < pos.y() + WARNING_HEIGHT;
+    }
+
+    // A small red tag with a white "!". nextStratum: a new layer above everything drawn so far, so the tag sits over
+    // the card's item (items are drawn in their own pass, after plain fills and text of the same layer).
+    private void extractWorkCardWarning(GuiGraphicsExtractor graphics)
+    {
+        ScreenPos pos = workCardWarningPos();
+        if (pos == null) return;
+        graphics.nextStratum();
+        graphics.fill(pos.x(), pos.y(), pos.x() + WARNING_WIDTH, pos.y() + WARNING_HEIGHT, WARNING_RED);
+        graphics.text(font, "!", pos.x() + (WARNING_WIDTH - font.width("!")) / 2 + 1, pos.y() + 1, 0xFFFFFFFF, false);
     }
 
     // ---- Clicks and scrolling ----

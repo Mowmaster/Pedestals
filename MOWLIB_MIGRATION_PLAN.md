@@ -9,8 +9,9 @@ behaviour), so the mod compiles and works as before.
 - Done: build.gradle asks for `name: "mowlib-${minecraft_version}"` (MowLib publishes per Minecraft version).
 - MowLib's `mod_version` is still 0.0.5 in alpha, so the range `[0.0.5,1.0.0)` / `prefer '0.0.5'` stays. The new
   APIs are in whatever 0.0.5 is in mavenLocal: republish MowLib after pulling before building.
-- When this mod moves to Stonecutter, MowLib already handles the 26.1.2 differences in the parts used here
-  (`LinkOutlines` draws with `ShapeRenderer` there). Test outlines in game on 26.1.2.
+- This mod is on Stonecutter now (26.3 + 26.1.2): every migration change must compile for both. MowLib already
+  handles its own 26.1.2 differences (`LinkOutlines` draws with `ShapeRenderer` there), so deleting
+  `PedestalOutlines` also removes our version comment for it. Test outlines and beams in game on both versions.
 
 ## 1. Item slots (`getSlotLimit`, bulk saving)
 - `BasePedestalBlockEntity`: override `TransportStorageHost#getSlotLimit(type, resource, normalLimit)` for ITEMS with
