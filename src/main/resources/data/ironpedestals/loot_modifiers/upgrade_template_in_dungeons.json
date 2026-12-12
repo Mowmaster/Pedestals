@@ -1,8 +1,14 @@
 {
   "type": "neoforge:add_table",
   "condition": {
-    "condition": "neoforge:loot_table_id",
+    "type": "neoforge:loot_table_id",
     "loot_table_id": "minecraft:chests/simple_dungeon"
   },
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/simple_dungeon"
+    }
+  ],
   "table": "ironpedestals:chests/upgrade_template"
 }
