@@ -1,0 +1,47 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.sacrifice_item.title"
+  },
+  "items": [
+    "ironpedestals:sacrifice"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10,
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "ironpedestals:sacrifice",
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.sacrifice_item.1"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    }
+  ]
+}

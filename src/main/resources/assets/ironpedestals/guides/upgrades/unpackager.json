@@ -1,0 +1,92 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.unpackager.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_unpackager"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "minecraft:chest[facing=south]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10,
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "ironpedestals:mechanical_storage_fluid",
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        2.5,
+        2.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_unpackager",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_unpackager",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.unpackager.1"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

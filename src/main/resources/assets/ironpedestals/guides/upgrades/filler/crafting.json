@@ -1,0 +1,42 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.filler.crafting.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_filler"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.filler.crafting.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "ironpedestals:upgrade_pedestal_base",
+        "minecraft:sticky_piston",
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "ironpedestals:upgrade_pedestal_filler",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

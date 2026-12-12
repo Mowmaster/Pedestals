@@ -1,0 +1,111 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.hiveharvester.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_hiveharvester"
+  ],
+  "blocks": [
+    {
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]"
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3
+      ],
+      "state": "minecraft:beehive[facing=south,honey_level=5]"
+    }
+  ],
+  "steps": [
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        0.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_hiveharvester",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_hiveharvester",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.hiveharvester.1"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.hiveharvester.2"
+      },
+      "ticks": 150
+    },
+    {
+      "type": "place",
+      "pos": [
+        2,
+        1,
+        3
+      ],
+      "state": "minecraft:beehive[facing=south,honey_level=0]"
+    },
+    {
+      "type": "item",
+      "item": "minecraft:honeycomb",
+      "at": [
+        2.5,
+        2.2,
+        4.0
+      ],
+      "ticks": 10,
+      "id": "h",
+      "from": [
+        2.5,
+        1.5,
+        3.5
+      ],
+      "spin": true
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    }
+  ]
+}

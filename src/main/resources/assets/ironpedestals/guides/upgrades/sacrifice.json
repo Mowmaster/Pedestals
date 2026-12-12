@@ -1,0 +1,178 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.sacrifice.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_sacrifice"
+  ],
+  "blocks": [
+    {
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "minecraft:chiseled_bookshelf[facing=south,slot_0_occupied=true]"
+    },
+    {
+      "pos": [
+        2,
+        2,
+        0
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]"
+    },
+    {
+      "pos": [
+        1,
+        1,
+        3
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:diamond",
+                "count": 8
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:lapis_lazuli",
+                "count": 8
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        2.5,
+        0.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_sacrifice",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        2,
+        0
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_sacrifice",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.sacrifice.1"
+      },
+      "ticks": 150
+    },
+    {
+      "type": "idle",
+      "ticks": 150
+    },
+    {
+      "type": "highlight",
+      "ticks": 120,
+      "pos": [
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "type": "highlight",
+      "ticks": 120,
+      "pos": [
+        3,
+        1,
+        3
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.sacrifice.2"
+      },
+      "ticks": 190
+    },
+    {
+      "type": "idle",
+      "ticks": 190
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        2,
+        0
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "ironpedestals:sacrifice",
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.sacrifice.3"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.import.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_import"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "minecraft:chest[facing=south]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.import.1"
+      },
+      "ticks": 90,
+      "point": [
+        2.5,
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        2.5,
+        2.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_import",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_import",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "idle",
+      "ticks": 40
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.import.2"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:iron_ingot",
+                "count": 8
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.import.3"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    }
+  ]
+}

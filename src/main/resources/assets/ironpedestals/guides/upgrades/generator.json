@@ -1,0 +1,93 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.generator.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_generator"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10,
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:coal",
+                "count": 16
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_generator",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_generator",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.generator.1"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.generator.2"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    }
+  ]
+}

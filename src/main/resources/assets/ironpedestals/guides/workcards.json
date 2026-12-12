@@ -1,0 +1,207 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.workcards.title"
+  },
+  "items": [
+    "ironpedestals:workcard_belocations",
+    "mowlib:workcard_area",
+    "mowlib:workcard_locations",
+    "ironpedestals:upgrade_pedestal_anvil",
+    "ironpedestals:upgrade_pedestal_attacker",
+    "ironpedestals:upgrade_pedestal_breaker",
+    "ironpedestals:upgrade_pedestal_breeder",
+    "ironpedestals:upgrade_pedestal_chopper",
+    "ironpedestals:upgrade_pedestal_crafter",
+    "ironpedestals:upgrade_pedestal_drain",
+    "ironpedestals:upgrade_pedestal_dropper",
+    "ironpedestals:upgrade_pedestal_enchanter",
+    "ironpedestals:upgrade_pedestal_fan",
+    "ironpedestals:upgrade_pedestal_fertilizer",
+    "ironpedestals:upgrade_pedestal_filler",
+    "ironpedestals:upgrade_pedestal_harvester",
+    "ironpedestals:upgrade_pedestal_hiveharvester",
+    "ironpedestals:upgrade_pedestal_magnet",
+    "ironpedestals:upgrade_pedestal_milker",
+    "ironpedestals:upgrade_pedestal_placer",
+    "ironpedestals:upgrade_pedestal_planter",
+    "ironpedestals:upgrade_pedestal_pump",
+    "ironpedestals:upgrade_pedestal_quarry",
+    "ironpedestals:upgrade_pedestal_reactor",
+    "ironpedestals:upgrade_pedestal_sacrifice",
+    "ironpedestals:upgrade_pedestal_sheerer"
+  ],
+  "order": 5,
+  "blocks": [
+    {
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]"
+    },
+    {
+      "pos": [
+        0,
+        1,
+        2
+      ],
+      "state": "minecraft:stone",
+      "to": [
+        4,
+        1,
+        4
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.workcards.1"
+      },
+      "ticks": 110,
+      "point": [
+        0.5,
+        2,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        0.5,
+        2,
+        2.5
+      ],
+      "ticks": 40,
+      "item": "mowlib:workcard_area"
+    },
+    {
+      "type": "idle",
+      "ticks": 40
+    },
+    {
+      "type": "click",
+      "point": [
+        4.5,
+        2,
+        4.5
+      ],
+      "ticks": 40,
+      "item": "mowlib:workcard_area"
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "highlight",
+      "ticks": 80,
+      "from": [
+        0,
+        1,
+        2
+      ],
+      "to": [
+        5,
+        2,
+        5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.workcards.2"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "click",
+      "point": [
+        1.5,
+        2,
+        3.5
+      ],
+      "ticks": 30,
+      "item": "mowlib:workcard_locations"
+    },
+    {
+      "type": "highlight",
+      "ticks": 80,
+      "pos": [
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "click",
+      "point": [
+        3.5,
+        2,
+        3.5
+      ],
+      "ticks": 30,
+      "item": "mowlib:workcard_locations"
+    },
+    {
+      "type": "highlight",
+      "ticks": 80,
+      "pos": [
+        3,
+        1,
+        3
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "idle",
+      "ticks": 50
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.workcards.3"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.workcards.4"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.workcards.5"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    }
+  ]
+}

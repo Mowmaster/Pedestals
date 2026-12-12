@@ -1,0 +1,196 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.packets.title"
+  },
+  "items": [
+    "ironpedestals:mechanical_storage_item",
+    "ironpedestals:mechanical_storage_fluid",
+    "ironpedestals:mechanical_storage_energy",
+    "ironpedestals:mechanical_storage_xp",
+    "ironpedestals:upgrade_pedestal_packager",
+    "ironpedestals:upgrade_pedestal_unpackager"
+  ],
+  "blocks": [
+    {
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "state": "minecraft:chest[facing=south]"
+    },
+    {
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "state": "minecraft:chest[facing=south]"
+    }
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        1,
+        2,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10,
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_packager",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "show",
+      "pos": [
+        3,
+        2,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10,
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_unpackager",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.packets.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.packets.2"
+      },
+      "ticks": 130,
+      "point": [
+        1.5,
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 40
+    },
+    {
+      "type": "data",
+      "pos": [
+        1,
+        2,
+        2
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "ironpedestals:mechanical_storage_fluid",
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.packets.3"
+      },
+      "ticks": 130,
+      "point": [
+        3.5,
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "type": "item",
+      "item": "ironpedestals:mechanical_storage_fluid",
+      "at": [
+        3.5,
+        3.1,
+        2.5
+      ],
+      "ticks": 25,
+      "id": "packet",
+      "from": [
+        1.5,
+        3.1,
+        2.5
+      ],
+      "lasts": 30
+    },
+    {
+      "type": "place",
+      "pos": [
+        1,
+        2,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_packager",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "item",
+      "item": "minecraft:water_bucket",
+      "at": [
+        3.5,
+        3.1,
+        2.5
+      ],
+      "ticks": 0,
+      "id": "filled",
+      "lasts": 70,
+      "scale": 0.5
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.packets.4"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    }
+  ]
+}

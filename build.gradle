@@ -187,8 +187,8 @@ dependencies {
     // in '...' it would look for an artifact literally called mowlib-${minecraft_version}.
     jarJar(implementation(group: 'com.mowmaster.mowlib', name: "mowlib-${minecraft_version}")) {
         version {
-            strictly '[0.0.5,1.0.0)'
-            prefer '0.0.5'
+            strictly '[0.0.7,1.0.0)'
+            prefer '0.0.7'
         }
     }
 }

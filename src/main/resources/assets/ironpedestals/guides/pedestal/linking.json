@@ -1,0 +1,295 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.pedestal.linking.title"
+  },
+  "items": [
+    "ironpedestals:block_pedestal",
+    "ironpedestals:block_pedestal_copper",
+    "ironpedestals:block_pedestal_iron",
+    "ironpedestals:block_pedestal_gold",
+    "ironpedestals:block_pedestal_diamond",
+    "ironpedestals:block_pedestal_netherite",
+    "ironpedestals:block_pedestal_netherstar",
+    "ironpedestals:tool_linkingtool"
+  ],
+  "order": 4,
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10,
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:iron_ingot",
+                "count": 16
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "show",
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.linking.1"
+      },
+      "ticks": 70,
+      "point": [
+        1.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        1.5,
+        1.5,
+        2.5
+      ],
+      "ticks": 40,
+      "item": "ironpedestals:tool_linkingtool"
+    },
+    {
+      "type": "highlight",
+      "ticks": 140,
+      "pos": [
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 60
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.linking.2"
+      },
+      "ticks": 90,
+      "point": [
+        3.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        3.5,
+        1.5,
+        2.5
+      ],
+      "ticks": 40,
+      "item": "ironpedestals:tool_linkingtool"
+    },
+    {
+      "type": "idle",
+      "ticks": 50
+    },
+    {
+      "type": "item",
+      "item": "minecraft:iron_ingot",
+      "at": [
+        3.5,
+        2.1,
+        2.5
+      ],
+      "ticks": 20,
+      "id": "moving",
+      "from": [
+        1.5,
+        2.1,
+        2.5
+      ],
+      "lasts": 22
+    },
+    {
+      "type": "data",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:iron_ingot",
+                "count": 15
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 5
+    },
+    {
+      "type": "item",
+      "item": "minecraft:iron_ingot",
+      "at": [
+        3.5,
+        2.1,
+        2.5
+      ],
+      "ticks": 20,
+      "id": "moving",
+      "from": [
+        1.5,
+        2.1,
+        2.5
+      ],
+      "lasts": 22
+    },
+    {
+      "type": "data",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:iron_ingot",
+                "count": 14
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 5
+    },
+    {
+      "type": "item",
+      "item": "minecraft:iron_ingot",
+      "at": [
+        3.5,
+        2.1,
+        2.5
+      ],
+      "ticks": 20,
+      "id": "moving",
+      "from": [
+        1.5,
+        2.1,
+        2.5
+      ],
+      "lasts": 22
+    },
+    {
+      "type": "data",
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:iron_ingot",
+                "count": 13
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 5
+    },
+    {
+      "type": "data",
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:iron_ingot",
+                "count": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.linking.3"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.linking.4"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.linking.5"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    }
+  ]
+}

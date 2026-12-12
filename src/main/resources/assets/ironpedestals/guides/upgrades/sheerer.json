@@ -1,0 +1,120 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.sheerer.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_sheerer"
+  ],
+  "blocks": [
+    {
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]"
+    }
+  ],
+  "steps": [
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        0.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_sheerer",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_sheerer",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.sheerer.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "highlight",
+      "ticks": 110,
+      "from": [
+        0,
+        1,
+        2
+      ],
+      "to": [
+        5,
+        2,
+        5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "item",
+      "item": "minecraft:sheep_spawn_egg",
+      "at": [
+        2.5,
+        1.4,
+        3.5
+      ],
+      "ticks": 0,
+      "id": "mob",
+      "spin": true,
+      "scale": 0.9
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.sheerer.2"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 40
+    },
+    {
+      "type": "item",
+      "item": "minecraft:white_wool",
+      "at": [
+        3.2,
+        1.2,
+        3.8
+      ],
+      "ticks": 0,
+      "id": "drop",
+      "spin": true
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    }
+  ]
+}

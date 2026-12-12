@@ -1,0 +1,226 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.magnet.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_magnet"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        0.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_magnet",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_magnet",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.magnet.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "highlight",
+      "ticks": 110,
+      "from": [
+        0,
+        1,
+        2
+      ],
+      "to": [
+        5,
+        2,
+        5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "item",
+      "item": "minecraft:apple",
+      "at": [
+        0.5,
+        1.2,
+        3.5
+      ],
+      "ticks": 0,
+      "id": "a0"
+    },
+    {
+      "type": "item",
+      "item": "minecraft:apple",
+      "at": [
+        3.5,
+        1.2,
+        4.5
+      ],
+      "ticks": 0,
+      "id": "a1"
+    },
+    {
+      "type": "item",
+      "item": "minecraft:apple",
+      "at": [
+        4.5,
+        1.2,
+        2.5
+      ],
+      "ticks": 0,
+      "id": "a2"
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.magnet.2"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "item",
+      "item": "minecraft:apple",
+      "at": [
+        2.5,
+        2.1,
+        0.5
+      ],
+      "ticks": 20,
+      "id": "a0",
+      "from": [
+        0.5,
+        1.2,
+        3.5
+      ],
+      "lasts": 20
+    },
+    {
+      "type": "idle",
+      "ticks": 25
+    },
+    {
+      "type": "item",
+      "item": "minecraft:apple",
+      "at": [
+        2.5,
+        2.1,
+        0.5
+      ],
+      "ticks": 20,
+      "id": "a1",
+      "from": [
+        3.5,
+        1.2,
+        4.5
+      ],
+      "lasts": 20
+    },
+    {
+      "type": "idle",
+      "ticks": 25
+    },
+    {
+      "type": "item",
+      "item": "minecraft:apple",
+      "at": [
+        2.5,
+        2.1,
+        0.5
+      ],
+      "ticks": 20,
+      "id": "a2",
+      "from": [
+        4.5,
+        1.2,
+        2.5
+      ],
+      "lasts": 20
+    },
+    {
+      "type": "idle",
+      "ticks": 25
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:apple",
+                "count": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 60
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.magnet.3"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    }
+  ]
+}

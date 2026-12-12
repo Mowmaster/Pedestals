@@ -1,0 +1,81 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.pedestal.augments.title"
+  },
+  "items": [
+    "ironpedestals:block_pedestal",
+    "ironpedestals:block_pedestal_copper",
+    "ironpedestals:block_pedestal_iron",
+    "ironpedestals:block_pedestal_gold",
+    "ironpedestals:block_pedestal_diamond",
+    "ironpedestals:block_pedestal_netherite",
+    "ironpedestals:block_pedestal_netherstar"
+  ],
+  "order": 6,
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal_iron[facing=up]",
+      "ticks": 10,
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_magnet",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.augments.1"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.augments.2"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.augments.3"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.augments.4"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.pedestal.coloring.title"
+  },
+  "items": [
+    "ironpedestals:block_pedestal",
+    "ironpedestals:block_pedestal_copper",
+    "ironpedestals:block_pedestal_iron",
+    "ironpedestals:block_pedestal_gold",
+    "ironpedestals:block_pedestal_diamond",
+    "ironpedestals:block_pedestal_netherite",
+    "ironpedestals:block_pedestal_netherstar"
+  ],
+  "order": 5,
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.coloring.1"
+      },
+      "ticks": 100,
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ],
+      "ticks": 40,
+      "item": "minecraft:red_dye"
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "place",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "tint": "#B02E26"
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.coloring.2"
+      },
+      "ticks": 110,
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ],
+      "ticks": 40,
+      "item": "minecraft:glowstone"
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "place",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up,lit=true]",
+      "tint": "#B02E26"
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    }
+  ]
+}

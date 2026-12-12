@@ -1,0 +1,92 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.template.finding.title"
+  },
+  "items": [
+    "ironpedestals:smithing_template_upgrade"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "minecraft:chest[facing=south]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.finding.1"
+      },
+      "ticks": 100,
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "item",
+      "item": "ironpedestals:smithing_template_upgrade",
+      "at": [
+        2.5,
+        2.1,
+        2.5
+      ],
+      "ticks": 20,
+      "id": "template",
+      "from": [
+        2.5,
+        1.5,
+        2.5
+      ],
+      "spin": true,
+      "scale": 0.8
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "remove",
+      "id": "template"
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.finding.2"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "minecraft:diamond",
+        "minecraft:diamond",
+        "minecraft:diamond",
+        "minecraft:diamond",
+        "ironpedestals:smithing_template_upgrade",
+        "minecraft:diamond",
+        "minecraft:diamond",
+        "minecraft:diamond",
+        "minecraft:diamond"
+      ],
+      "result": {
+        "id": "ironpedestals:smithing_template_upgrade",
+        "count": 2
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

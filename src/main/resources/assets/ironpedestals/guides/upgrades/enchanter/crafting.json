@@ -1,0 +1,42 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.enchanter.crafting.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_enchanter"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.enchanter.crafting.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "ironpedestals:upgrade_pedestal_base",
+        "minecraft:enchanting_table",
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "ironpedestals:upgrade_pedestal_enchanter",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

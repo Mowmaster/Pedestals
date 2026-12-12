@@ -1,0 +1,42 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.blaster.crafting.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_blaster"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.blaster.crafting.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "ironpedestals:upgrade_pedestal_base",
+        "minecraft:blast_furnace",
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "ironpedestals:upgrade_pedestal_blaster",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

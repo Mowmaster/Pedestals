@@ -1,0 +1,118 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.dropper.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_dropper"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10,
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:cobblestone",
+                "count": 16
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        0.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_dropper",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_dropper",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.dropper.1"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "highlight",
+      "ticks": 100,
+      "pos": [
+        2,
+        1,
+        4
+      ]
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.dropper.2"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "item",
+      "item": "minecraft:cobblestone",
+      "at": [
+        2.5,
+        1.2,
+        4.5
+      ],
+      "ticks": 20,
+      "id": "d",
+      "from": [
+        2.5,
+        2.1,
+        0.5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

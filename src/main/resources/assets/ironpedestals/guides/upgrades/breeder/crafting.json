@@ -1,0 +1,42 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.breeder.crafting.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_breeder"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.breeder.crafting.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "ironpedestals:upgrade_pedestal_base",
+        "minecraft:wheat",
+        "minecraft:carrot",
+        "#minecraft:small_flowers",
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "ironpedestals:upgrade_pedestal_breeder",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

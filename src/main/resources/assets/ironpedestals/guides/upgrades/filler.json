@@ -1,0 +1,122 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.filler.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_filler"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10,
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:dirt",
+                "count": 64
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        0.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_filler",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_filler",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.filler.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "highlight",
+      "ticks": 110,
+      "from": [
+        0,
+        1,
+        2
+      ],
+      "to": [
+        5,
+        2,
+        5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.filler.2"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "show",
+      "pos": [
+        0,
+        1,
+        2
+      ],
+      "state": "minecraft:dirt",
+      "ticks": 20,
+      "to": [
+        4,
+        1,
+        4
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

@@ -3,6 +3,7 @@ package com.mowmaster.ironpedestals.ClientSide;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mowmaster.mowlib.client.GhostItemRenderer;
+import com.mowmaster.mowlib.guide.client.GuideContext;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlock;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -63,8 +64,9 @@ public class BasePedestalBlockEntityRenderer implements BlockEntityRenderer<Base
     {
         BlockEntityRenderer.super.extractRenderState(pedestal, state, partialTick, cameraPos, crumblingOverlay);
         state.facing = pedestal.getBlockState().getValue(BasePedestalBlock.FACING);
-        // 2 degrees a tick, the same speed as 1.20; partialTick keeps it smooth between ticks
-        state.spin = pedestal.getLevel() == null ? 0 : ((pedestal.getLevel().getGameTime() % 180) + partialTick) * 2f;
+        // 2 degrees a tick, the same speed as 1.20. GuideContext.ticks is the game time (+ partialTick, smooth between
+        // ticks), or in a MowLib guide scene (no level there) the scene's time, so the item spins there too.
+        state.spin = (GuideContext.ticks(pedestal.getLevel(), partialTick) % 180) * 2f;
 
         // The last number is a seed for items whose model picks randomly; the position keeps it steady per pedestal
         int seed = (int) pedestal.getBlockPos().asLong();

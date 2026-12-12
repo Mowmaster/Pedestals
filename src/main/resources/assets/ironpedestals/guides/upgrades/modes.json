@@ -1,0 +1,43 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.modes.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_import",
+    "ironpedestals:upgrade_pedestal_export",
+    "ironpedestals:upgrade_pedestal_magnet",
+    "ironpedestals:upgrade_pedestal_void",
+    "ironpedestals:upgrade_pedestal_dropper",
+    "ironpedestals:upgrade_pedestal_packager",
+    "ironpedestals:upgrade_pedestal_unpackager",
+    "ironpedestals:upgrade_pedestal_recycler"
+  ],
+  "order": 9,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.modes.1"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.modes.2"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    }
+  ]
+}

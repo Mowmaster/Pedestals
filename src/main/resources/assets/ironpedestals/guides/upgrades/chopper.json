@@ -1,0 +1,176 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.chopper.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_chopper"
+  ],
+  "blocks": [
+    {
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]"
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3
+      ],
+      "state": "minecraft:oak_log[axis=y]",
+      "to": [
+        2,
+        4,
+        3
+      ]
+    },
+    {
+      "pos": [
+        1,
+        4,
+        2
+      ],
+      "state": "minecraft:oak_leaves[persistent=true]",
+      "to": [
+        3,
+        5,
+        4
+      ]
+    },
+    {
+      "pos": [
+        2,
+        4,
+        3
+      ],
+      "state": "minecraft:oak_log[axis=y]"
+    }
+  ],
+  "steps": [
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        0.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_chopper",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_chopper",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.chopper.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "highlight",
+      "ticks": 110,
+      "from": [
+        0,
+        1,
+        2
+      ],
+      "to": [
+        5,
+        2,
+        5
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.chopper.2"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "hide",
+      "pos": [
+        1,
+        4,
+        2
+      ],
+      "ticks": 15,
+      "to": [
+        3,
+        5,
+        4
+      ]
+    },
+    {
+      "type": "hide",
+      "pos": [
+        2,
+        1,
+        3
+      ],
+      "ticks": 15,
+      "to": [
+        2,
+        4,
+        3
+      ]
+    },
+    {
+      "type": "item",
+      "item": "minecraft:oak_log",
+      "at": [
+        2.5,
+        1.2,
+        3.5
+      ],
+      "ticks": 0,
+      "id": "log",
+      "spin": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.chopper.3"
+      },
+      "ticks": 80
+    },
+    {
+      "type": "idle",
+      "ticks": 80
+    }
+  ]
+}

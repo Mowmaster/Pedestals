@@ -1,0 +1,42 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.hiveharvester.crafting.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_hiveharvester"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.hiveharvester.crafting.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "ironpedestals:upgrade_pedestal_base",
+        "minecraft:shears",
+        "minecraft:honeycomb",
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "ironpedestals:upgrade_pedestal_hiveharvester",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

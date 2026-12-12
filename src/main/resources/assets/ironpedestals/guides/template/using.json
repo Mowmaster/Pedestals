@@ -1,0 +1,284 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.template.using.title"
+  },
+  "items": [
+    "ironpedestals:smithing_template_upgrade",
+    "ironpedestals:upgrade_pedestal_import",
+    "ironpedestals:upgrade_pedestal_export",
+    "ironpedestals:upgrade_pedestal_magnet",
+    "ironpedestals:upgrade_pedestal_void",
+    "ironpedestals:upgrade_pedestal_packager",
+    "ironpedestals:upgrade_pedestal_unpackager",
+    "ironpedestals:upgrade_pedestal_crafter",
+    "ironpedestals:upgrade_pedestal_bottler",
+    "ironpedestals:upgrade_pedestal_unbottler",
+    "ironpedestals:upgrade_pedestal_fluidconverter",
+    "ironpedestals:upgrade_pedestal_recycler",
+    "ironpedestals:upgrade_pedestal_smelter",
+    "ironpedestals:upgrade_pedestal_smoker",
+    "ironpedestals:upgrade_pedestal_blaster",
+    "ironpedestals:upgrade_pedestal_generator",
+    "ironpedestals:upgrade_pedestal_breaker",
+    "ironpedestals:upgrade_pedestal_placer",
+    "ironpedestals:upgrade_pedestal_filler",
+    "ironpedestals:upgrade_pedestal_quarry",
+    "ironpedestals:upgrade_pedestal_chopper",
+    "ironpedestals:upgrade_pedestal_pump",
+    "ironpedestals:upgrade_pedestal_drain",
+    "ironpedestals:upgrade_pedestal_harvester",
+    "ironpedestals:upgrade_pedestal_planter",
+    "ironpedestals:upgrade_pedestal_fertilizer",
+    "ironpedestals:upgrade_pedestal_hiveharvester",
+    "ironpedestals:upgrade_pedestal_sheerer",
+    "ironpedestals:upgrade_pedestal_milker",
+    "ironpedestals:upgrade_pedestal_breeder",
+    "ironpedestals:upgrade_pedestal_attacker",
+    "ironpedestals:upgrade_pedestal_fan",
+    "ironpedestals:upgrade_pedestal_dropper",
+    "ironpedestals:upgrade_pedestal_cobblegen",
+    "ironpedestals:upgrade_pedestal_enchanter",
+    "ironpedestals:upgrade_pedestal_anvil",
+    "ironpedestals:upgrade_pedestal_sacrifice",
+    "ironpedestals:upgrade_pedestal_reactor"
+  ],
+  "order": 11,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.using.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.using.2"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "ironpedestals:smithing_template_upgrade",
+        "ironpedestals:upgrade_pedestal_quarry",
+        "minecraft:ender_eye",
+        [],
+        "ironpedestals:upgrade_pedestal_quarry"
+      ],
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.using.3"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "ironpedestals:smithing_template_upgrade",
+        "ironpedestals:upgrade_pedestal_quarry",
+        "minecraft:ender_pearl",
+        [],
+        "ironpedestals:upgrade_pedestal_quarry"
+      ],
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.using.4"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "ironpedestals:smithing_template_upgrade",
+        "ironpedestals:upgrade_pedestal_quarry",
+        "minecraft:netherite_ingot",
+        [],
+        "ironpedestals:upgrade_pedestal_quarry"
+      ],
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.using.5"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "ironpedestals:smithing_template_upgrade",
+        "ironpedestals:upgrade_pedestal_quarry",
+        {
+          "id": "minecraft:enchanted_book",
+          "count": 1,
+          "components": {
+            "minecraft:stored_enchantments": {
+              "minecraft:silk_touch": 1
+            }
+          }
+        },
+        [],
+        "ironpedestals:upgrade_pedestal_quarry"
+      ],
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.using.6"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "ironpedestals:smithing_template_upgrade",
+        "ironpedestals:upgrade_pedestal_quarry",
+        {
+          "id": "minecraft:enchanted_book",
+          "count": 1,
+          "components": {
+            "minecraft:stored_enchantments": {
+              "minecraft:mending": 1
+            }
+          }
+        },
+        [],
+        "ironpedestals:upgrade_pedestal_quarry"
+      ],
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.using.7"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "ironpedestals:smithing_template_upgrade",
+        "ironpedestals:upgrade_pedestal_quarry",
+        "minecraft:emerald_block",
+        [],
+        "ironpedestals:upgrade_pedestal_quarry"
+      ],
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.using.8"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "ironpedestals:smithing_template_upgrade",
+        "ironpedestals:upgrade_pedestal_quarry",
+        {
+          "id": "minecraft:potion",
+          "count": 1,
+          "components": {
+            "minecraft:potion_contents": {
+              "potion": "minecraft:strong_healing"
+            }
+          }
+        },
+        [],
+        "ironpedestals:upgrade_pedestal_quarry"
+      ],
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.using.9"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "ironpedestals:smithing_template_upgrade",
+        "ironpedestals:upgrade_pedestal_quarry",
+        "minecraft:heavy_core",
+        [],
+        "ironpedestals:upgrade_pedestal_quarry"
+      ],
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.template.using.10"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "slots",
+      "slots": [
+        "ironpedestals:smithing_template_upgrade",
+        "ironpedestals:upgrade_pedestal_quarry",
+        "minecraft:nether_star",
+        [],
+        "ironpedestals:upgrade_pedestal_quarry"
+      ],
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    }
+  ]
+}

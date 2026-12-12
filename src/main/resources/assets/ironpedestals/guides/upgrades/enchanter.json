@@ -1,0 +1,112 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.enchanter.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_enchanter"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "minecraft:chest[facing=south]",
+      "ticks": 10
+    },
+    {
+      "type": "show",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        2.5,
+        2.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_enchanter",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_enchanter",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.enchanter.1"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "item",
+      "item": "minecraft:diamond_sword",
+      "at": [
+        2.5,
+        3.1,
+        2.5
+      ],
+      "ticks": 20,
+      "id": "in",
+      "from": [
+        2.5,
+        1.5,
+        2.5
+      ],
+      "lasts": 25
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.enchanter.2"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    }
+  ]
+}

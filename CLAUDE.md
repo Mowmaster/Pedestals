@@ -30,6 +30,14 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
   upgrade tiers as JEI subtypes. Recipes reach the client through `Recipes/PedestalRecipeSync` (asks for our types +
   crafting + smithing) and `ClientSide/ClientRecipes` (keeps the RecipeMap).
 - Transfer particles: `TransportType#sendTransferParticles` (MowLib's payload); every particle call checks `pedestal.canSpawnParticles()`.
+- Guides (MowLib's guide system, `GUIDES.md` in MowLib: hold G over an item in any screen): JSON scenes in
+  `assets/ironpedestals/guides/` (no code), words in `en_us.json` under `guide.ironpedestals.<scene path>.*`.
+  `pedestal/*` (crafting, tiers, storage, upgrades, linking, coloring, augments; shown for every pedestal),
+  `upgrades/<name>` (what it does) + `upgrades/<name>/crafting` per upgrade, shared `upgrades/modes`, `upgrades/tiers`,
+  `template/using` (all upgrades), `template/finding`, `workcards` (also on MowLib's area/locations cards), `packets`,
+  `upgrades/sacrifice_item`. A pedestal in a scene is a real block entity: `data` uses its save keys (`upgrade`,
+  `storage: {"mowlib:items": {"stacks": [...]}}`...); a `place` step without `data` empties it. Mobs are shown as
+  spawn eggs (scenes have no entities). The renderer spins the item by `GuideContext.ticks` so it turns in guides too.
 - Pedestal item storage holds one unstackable item (potion) per slot, so potion costs are always 1.
 - Not ported: the manifest tool, range boxes in the renderer. Tool cycling in the crafting grid is gone (only the Pedestals-only cycles are left), to be replaced by right-hand swapping; MowLib now has Dual Handed crafting (`recipes/DualHandedRecipe`) if 1.20's in-world recipes come back.
 
@@ -79,6 +87,8 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
     level.fuelValues())`]; `ItemUpgradeFertilizer` (`BonemealSource`, 26.3) [no source argument];
     `PedestalTier.copperBlock()` / `purpleConcrete()` (block collections, 26.2) [`Blocks.COPPER_BLOCK`,
     `Blocks.PURPLE_CONCRETE`]: use these helpers for those blocks.
+  - Loot modifier JSON (`data/*/loot_modifiers/`): 26.3 takes one `"condition": {"type": ...}`, 26.1.2 a list
+    `"conditions": [{"condition": ...}]`; write both keys (each version ignores the other's).
   - MowLib's list (CLAUDE.md "Versions (Stonecutter)" there) has more, e.g. `gui.screen()`, `gui.hud`, swings,
     `LightCoordsUtil.getLightCoords`.
 
@@ -90,8 +100,8 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
   mavenLocal. MowLib builds for two Minecraft versions from one set of sources (Stonecutter: 26.3 and 26.1.2) and
   publishes each under its own name, `com.mowmaster.mowlib:mowlib-26.3` / `mowlib-26.1.2` (the old
   `com.mowmaster.mowlib:mowlib` is gone). build.gradle asks for `name: "mowlib-${minecraft_version}"`, range
-  `[0.0.5,1.0.0)`. Source: `Mowmaster/MowLib`, branch `NeoForge-26x`; the version this project builds against is
-  the tag matching `prefer` in build.gradle. When updating MowLib, read the "Check" lines in its CHANGELOG.md for
+  `[0.0.7,1.0.0)`. Source: `Mowmaster/MowLib`, branch `NeoForge-26x`; the version this project builds against is
+  the tag matching `prefer` in build.gradle (0.0.7: guides with panels). When updating MowLib, read the "Check" lines in its CHANGELOG.md for
   every version since the one we used.
 - This mod builds for 26.3 and 26.1.2 like MowLib (see Versions); each version gets its own MowLib artifact.
 - Before writing a shared system (tinting, storage, filters, transport, paging, knapping, bonus drops, tooltips,

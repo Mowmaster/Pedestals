@@ -1,0 +1,166 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.upgrades.fertilizer.title"
+  },
+  "items": [
+    "ironpedestals:upgrade_pedestal_fertilizer"
+  ],
+  "blocks": [
+    {
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "ironpedestals:block_pedestal[facing=up]"
+    },
+    {
+      "pos": [
+        0,
+        0,
+        2
+      ],
+      "state": "minecraft:farmland[moisture=7]",
+      "to": [
+        4,
+        0,
+        4
+      ]
+    },
+    {
+      "pos": [
+        0,
+        1,
+        2
+      ],
+      "state": "minecraft:wheat[age=1]",
+      "to": [
+        4,
+        1,
+        4
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        0.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "ironpedestals:upgrade_pedestal_fertilizer",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "upgrade": {
+          "id": "ironpedestals:upgrade_pedestal_fertilizer",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.fertilizer.1"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.fertilizer.2"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "place",
+      "pos": [
+        0,
+        1,
+        2
+      ],
+      "state": "minecraft:wheat[age=3]",
+      "to": [
+        4,
+        1,
+        4
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.fertilizer.3"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:bone_meal",
+                "count": 32
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "place",
+      "pos": [
+        0,
+        1,
+        2
+      ],
+      "state": "minecraft:wheat[age=7]",
+      "to": [
+        4,
+        1,
+        4
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 70
+    }
+  ]
+}

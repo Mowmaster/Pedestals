@@ -1,0 +1,128 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.pedestal.tiers.title"
+  },
+  "items": [
+    "ironpedestals:block_pedestal",
+    "ironpedestals:block_pedestal_copper",
+    "ironpedestals:block_pedestal_iron",
+    "ironpedestals:block_pedestal_gold",
+    "ironpedestals:block_pedestal_diamond",
+    "ironpedestals:block_pedestal_netherite",
+    "ironpedestals:block_pedestal_netherstar"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.tiers.1"
+      },
+      "ticks": 180
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "ironpedestals:block_pedestal",
+          "ironpedestals:block_pedestal_copper",
+          "ironpedestals:block_pedestal_iron",
+          "ironpedestals:block_pedestal_gold",
+          "ironpedestals:block_pedestal_diamond",
+          "ironpedestals:block_pedestal_netherite"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ]
+      ],
+      "result": [
+        "ironpedestals:block_pedestal_copper",
+        "ironpedestals:block_pedestal_iron",
+        "ironpedestals:block_pedestal_gold",
+        "ironpedestals:block_pedestal_diamond",
+        "ironpedestals:block_pedestal_netherite",
+        "ironpedestals:block_pedestal_netherstar"
+      ],
+      "ticks": 180
+    },
+    {
+      "type": "idle",
+      "ticks": 180
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.tiers.2"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    }
+  ]
+}
