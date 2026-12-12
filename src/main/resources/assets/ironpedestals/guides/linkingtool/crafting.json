@@ -1,0 +1,92 @@
+{
+  "title": {
+    "translate": "guide.ironpedestals.linkingtool.crafting.title"
+  },
+  "items": [
+    "ironpedestals:tool_linkingtool"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "minecraft:bookshelf",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.linkingtool.crafting.1"
+      },
+      "ticks": 160,
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ],
+      "ticks": 50,
+      "item": "minecraft:stick"
+    },
+    {
+      "type": "idle",
+      "ticks": 40
+    },
+    {
+      "type": "hide",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "ticks": 10
+    },
+    {
+      "type": "item",
+      "item": "ironpedestals:tool_linkingtool",
+      "at": [
+        2.5,
+        1.6,
+        2.5
+      ],
+      "ticks": 15,
+      "id": "tool",
+      "from": [
+        2.5,
+        1.0,
+        2.5
+      ],
+      "spin": true,
+      "scale": 0.8
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.linkingtool.crafting.2"
+      },
+      "ticks": 90
+    },
+    {
+      "type": "idle",
+      "ticks": 90
+    }
+  ]
+}

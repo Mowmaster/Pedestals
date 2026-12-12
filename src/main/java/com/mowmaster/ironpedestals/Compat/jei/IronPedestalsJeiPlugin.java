@@ -66,7 +66,8 @@ public class IronPedestalsJeiPlugin implements IModPlugin
     public void registerCategories(IRecipeCategoryRegistration registration)
     {
         IGuiHelper guiHelper = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new MaterialGeneratorCategory(guiHelper), new EntityFilterCategory(guiHelper));
+        registration.addRecipeCategories(new MaterialGeneratorCategory(guiHelper), new EntityFilterCategory(guiHelper),
+                new DualHandedCategory(guiHelper));
     }
 
     // The smithing table page learns to show the Upgrade template recipes
@@ -83,6 +84,8 @@ public class IronPedestalsJeiPlugin implements IModPlugin
         registration.addRecipes(MaterialGeneratorCategory.TYPE.get(), List.copyOf(ClientRecipes.get().byType(PedestalRecipes.MATERIAL_GENERATOR.get())));
         registration.addRecipes(EntityFilterCategory.TYPE.get(), List.copyOf(ClientRecipes.get().byType(PedestalRecipes.ENTITY_FILTER.get())));
         registration.addRecipes(RecipeTypes.CRAFTING, upgradeTierRecipes(registration.getVanillaRecipeFactory()));
+        // MowLib's Dual Handed recipes (the Linking Tool's): from the synced registry, not the RecipeMap
+        registration.addRecipes(DualHandedCategory.TYPE, DualHandedCategory.recipes());
     }
 
     // Which item opens which page (clicking "show recipes" on the upgrade, and the icons on the page's side)
