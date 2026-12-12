@@ -15,7 +15,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
@@ -43,6 +45,19 @@ public class LinkingToolItem extends Item implements IActivatable
     public LinkingToolItem(Properties properties)
     {
         super(properties.stacksTo(1));
+    }
+
+    // ---- Crafting ----
+
+    // What's left in the grid after crafting (the pedestal and Upgrade Base recipes): the tool itself, with its saved
+    // pedestal and mode, instead of it being used up. NeoForge's version of getCraftingRemainder takes the actual stack
+    // (an ItemInstance: ItemStack is one) and since 26.1 returns an ItemStackTemplate (an immutable item + count +
+    // data components). Same as MowLib's MowLibToolItem.
+    @Override
+    public @Nullable ItemStackTemplate getCraftingRemainder(ItemInstance instance)
+    {
+        if (instance instanceof ItemStack stack && !stack.isEmpty()) return ItemStackTemplate.fromNonEmptyStack(stack.copyWithCount(1));
+        return new ItemStackTemplate(this, 1);
     }
 
     // ---- What's saved ----

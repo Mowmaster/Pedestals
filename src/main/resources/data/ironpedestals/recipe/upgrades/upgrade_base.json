@@ -1,9 +1,14 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    "ironpedestals:tool_upgradetool",
-    "#c:ingots/gold"
+  "key": {
+    "L": "#ironpedestals:linkingtools",
+    "S": "minecraft:stone"
+  },
+  "pattern": [
+    "SSS",
+    "SLS",
+    "SSS"
   ],
   "result": {
     "id": "ironpedestals:upgrade_pedestal_base"

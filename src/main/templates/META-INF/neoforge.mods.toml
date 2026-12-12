@@ -40,7 +40,7 @@ authors="Mowmaster"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Pedestal like blocks that act as machines once upgraded
+A simpler Version of pedestals including a lot of the feature requests I have been rejecting for years since they didnt fit the 'theme' of the mod...
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

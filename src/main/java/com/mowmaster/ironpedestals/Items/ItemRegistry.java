@@ -7,7 +7,6 @@ import com.mowmaster.mowlib.transport.TransportTypes;
 import com.mowmaster.ironpedestals.Config;
 import com.mowmaster.ironpedestals.Items.Storage.StoragePacketItem;
 import com.mowmaster.ironpedestals.Items.Tools.LinkingToolItem;
-import com.mowmaster.ironpedestals.Items.Tools.PedestalToolItem;
 import com.mowmaster.ironpedestals.Items.Upgrades.Pedestal.*;
 import com.mowmaster.ironpedestals.Items.WorkCards.WorkCardPedestalsItem;
 import net.minecraft.ChatFormatting;
@@ -33,10 +32,6 @@ public class ItemRegistry {
     // ---- Tools (same ids as 1.20) ----
     // The linking tool (Send To / Receive From switched with the activation key; the backwards tool is gone, see register)
     public static final DeferredItem<LinkingToolItem> TOOL_LINKINGTOOL = PEDESTAL_ITEMS.registerItem("tool_linkingtool", LinkingToolItem::new);
-    // In the offhand, left-click a pedestal to take its upgrade / tool out (the filter tool and work card tool are
-    // MowLib's: MowLibItems.TOOL_FILTER / TOOL_WORK)
-    public static final DeferredItem<PedestalToolItem> TOOL_UPGRADETOOL = PEDESTAL_ITEMS.registerItem("tool_upgradetool", PedestalToolItem::new);
-    public static final DeferredItem<PedestalToolItem> TOOL_TOOLSWAPPER = PEDESTAL_ITEMS.registerItem("tool_toolswapper", PedestalToolItem::new);
 
     // ---- Work cards: the area and locations cards are MowLib's; this one only takes ironpedestals. MowLib's Blank Work
     // Card turns into any IWorkCard through its picker menu, so this card is picked there too (no recipe). ----

@@ -8,7 +8,6 @@ import com.mowmaster.mowlib.util.CBPixelBox;
 import com.mowmaster.ironpedestals.Blocks.libBlockEntityRegistry;
 import com.mowmaster.ironpedestals.Menus.PedestalMenu;
 import com.mowmaster.ironpedestals.Menus.PedestalPart;
-import com.mowmaster.ironpedestals.Items.ItemRegistry;
 import com.mowmaster.ironpedestals.Items.Tools.LinkingToolItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -283,29 +282,13 @@ public class BasePedestalBlock extends Block implements IColorableBlock, SimpleW
         // Filter tool in the offhand: take the filter out (or say there isn't one)
         if (level.getBlockEntity(pos) instanceof BasePedestalBlockEntity filterHolder && StorageInteractions.removeFilter(player, filterHolder)) return;
 
-        // Upgrade tool / tool swapper / work card tool in the offhand: take the upgrade / tool / work card out (of the
-        // last row that has one; the filter tool likewise)
-        if (level.getBlockEntity(pos) instanceof BasePedestalBlockEntity pedestal)
+        // Work card tool in the offhand: take the work card out (of the last row that has one; the filter tool
+        // likewise). Upgrades and tools come out through the menu.
+        if (level.getBlockEntity(pos) instanceof BasePedestalBlockEntity pedestal && player.getOffhandItem().is(MowLibItems.TOOL_WORK.get()))
         {
-            ItemStack offhand = player.getOffhandItem();
-            if (offhand.is(ItemRegistry.TOOL_UPGRADETOOL.get()))
-            {
-                if (pedestal.lastFilledRow(PedestalPart.UPGRADE) >= 0) giveToPlayer(player, pedestal.removeUpgrade());
-                else player.sendOverlayMessage(Component.translatable("ironpedestals.tool_upgrade_missing"));
-                return;
-            }
-            if (offhand.is(ItemRegistry.TOOL_TOOLSWAPPER.get()))
-            {
-                if (pedestal.lastFilledRow(PedestalPart.TOOL) >= 0) giveToPlayer(player, pedestal.removeTool());
-                else player.sendOverlayMessage(Component.translatable("ironpedestals.tool_tool_missing"));
-                return;
-            }
-            if (offhand.is(MowLibItems.TOOL_WORK.get()))
-            {
-                if (pedestal.lastFilledRow(PedestalPart.WORK_CARD) >= 0) giveToPlayer(player, pedestal.removeWorkCard());
-                else player.sendOverlayMessage(Component.translatable("ironpedestals.tool_workcard_missing"));
-                return;
-            }
+            if (pedestal.lastFilledRow(PedestalPart.WORK_CARD) >= 0) giveToPlayer(player, pedestal.removeWorkCard());
+            else player.sendOverlayMessage(Component.translatable("ironpedestals.tool_workcard_missing"));
+            return;
         }
 
         // Glowstone in the offhand: take the light back out

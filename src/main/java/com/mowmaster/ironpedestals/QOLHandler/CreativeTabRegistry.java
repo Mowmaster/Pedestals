@@ -29,8 +29,6 @@ public class CreativeTabRegistry
             .displayItems((parameters, output) -> {
                 output.accept(ItemRegistry.TOOL_LINKINGTOOL.get());
                 output.accept(MowLibItems.TOOL_FILTER.get());
-                output.accept(ItemRegistry.TOOL_UPGRADETOOL.get());
-                output.accept(ItemRegistry.TOOL_TOOLSWAPPER.get());
                 output.accept(MowLibItems.TOOL_WORK.get());
                 MowLibItems.FILTERS.forEach(filter -> output.accept(filter.get()));
                 ItemRegistry.WORKCARDS.forEach(card -> output.accept(card.get()));
