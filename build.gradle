@@ -65,11 +65,13 @@ repositories {
             includeGroup 'com.mowmaster.mowlib'
         }
     }
-    // JEI (optional), from its official maven. Again only the mezz.jei group is looked for here.
+    // JEI (optional), from its official maven. Only JEI's groups are looked for here: JEI itself and mezz's
+    // config library, which JEI needs at runtime (net.mezzdev.config:mezz_config-<mc>-...).
     maven {
         url 'https://maven.blamejared.com'
         content {
             includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
         }
     }
 }
