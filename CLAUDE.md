@@ -40,10 +40,10 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
 - JEI (optional; `compileOnly` API + `localRuntime` in `build.gradle`, `jei_version`/`jei_version_range` per version,
   optional dependency in `neoforge.mods.toml`). Plugin in `Compat/jei` (only JEI loads it): pages for the material
   generator and the attacker/fan mob filters, the Upgrade template recipes on the smithing page
-  (`UpgradeSmithingExtension`), display-only tier-up crafting recipes built from the synced `UpgradeTierRecipe`s and
-  per-tier upgrade crafting recipes from the `UpgradeCraftingRecipe`s (shaped displays: JEI's factory only builds
-  shaped ones), upgrade tiers grouped (no subtype registered: one list entry per upgrade, its pages show every tier;
-  JEI has no collapsible groups), a Dual Handed page (`DualHandedCategory`: every MowLib Dual Handed recipe, the Linking Tool's included, read from the client connection's synced `DualHandedRecipe.KEY` registry). Recipes reach the client through `Recipes/PedestalRecipeSync` (asks for our types +
+  (`UpgradeSmithingExtension`), per-tier upgrade crafting recipes from the `UpgradeCraftingRecipe`s on the crafting
+  page (shaped displays: JEI's factory only builds shaped ones), tier-ups on their own "Upgrade Tiers" page
+  (`UpgradeTierCategory`: one display per upgrade per synced `UpgradeTierRecipe`, crafting table catalyst), upgrade
+  tiers as JEI subtypes (every tier listed; JEI has no collapsible groups), a Dual Handed page (`DualHandedCategory`: every MowLib Dual Handed recipe, the Linking Tool's included, read from the client connection's synced `DualHandedRecipe.KEY` registry). Recipes reach the client through `Recipes/PedestalRecipeSync` (asks for our types +
   crafting + smithing) and `ClientSide/ClientRecipes` (keeps the RecipeMap).
 - Transfer particles: `TransportType#sendTransferParticles` (MowLib's payload); every particle call checks `pedestal.canSpawnParticles()`.
   Upgrade effects (1.20's colours): `ItemUpgradeBase#transferParticles` (import/export, placer/filler, drain, pump) and
