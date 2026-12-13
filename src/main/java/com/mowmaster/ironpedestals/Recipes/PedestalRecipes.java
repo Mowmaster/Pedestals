@@ -32,6 +32,9 @@ public class PedestalRecipes
             SERIALIZERS.register("fluidconverter", () -> new RecipeSerializer<>(FluidConverterRecipe.MAP_CODEC, FluidConverterRecipe.STREAM_CODEC));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MaterialGeneratorRecipe>> MATERIAL_GENERATOR_SERIALIZER =
             SERIALIZERS.register("cobblegen", () -> new RecipeSerializer<>(MaterialGeneratorRecipe.MAP_CODEC, MaterialGeneratorRecipe.STREAM_CODEC));
+    // Crafting an upgrade from an upgrade base: the result gets the base's tier
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<UpgradeCraftingRecipe>> UPGRADE_CRAFTING_SERIALIZER =
+            SERIALIZERS.register("upgrade_crafting", () -> new RecipeSerializer<>(UpgradeCraftingRecipe.MAP_CODEC, UpgradeCraftingRecipe.STREAM_CODEC));
     // Vanilla recipe types (crafting, smithing) with Pedestals' own logic: an upgrade crafted up a tier, and the
     // Upgrade smithing template unlocking a special modifier
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<UpgradeTierRecipe>> UPGRADE_TIER_SERIALIZER =

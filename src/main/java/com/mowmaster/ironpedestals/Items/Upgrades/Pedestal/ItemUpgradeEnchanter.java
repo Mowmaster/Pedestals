@@ -78,6 +78,20 @@ public class ItemUpgradeEnchanter extends ItemUpgradeBase
         if (!pedestal.isPowered() && pedestal.canSpawnParticles() && pedestal.getUpgradeData().getBooleanOr(HAS_ITEMS, false)) streamParticles(level, pedestal);
     }
 
+    // Works on the inventory of the block it stands on: the menu says so when there's none
+    @Override
+    protected boolean needsInventoryBelow(ItemStack upgrade)
+    {
+        return true;
+    }
+
+    // The card only adds to what it does, so no card is fine
+    @Override
+    protected boolean needsWorkCard(ItemStack upgrade)
+    {
+        return false;
+    }
+
     @Override
     protected void upgradeAction(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {

@@ -28,6 +28,8 @@ public class IronPedestalTags
     public static final TagKey<Item> UPGRADES = item("upgrades");
     // The drain won't place these fluids
     public static final TagKey<Fluid> CANNOT_PLACE_FLUID = TagKey.create(Registries.FLUID, id("pedestals_cannot_place_fluid"));
+    // The pump never treats these fluids as an endless source, however big the pool (upgrade_pump_infinite_sources)
+    public static final TagKey<Fluid> PUMP_FINITE = TagKey.create(Registries.FLUID, id("pump_finite"));
 
     private static TagKey<Block> block(String name)
     {

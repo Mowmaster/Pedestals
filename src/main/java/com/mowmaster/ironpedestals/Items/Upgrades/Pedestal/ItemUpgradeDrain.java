@@ -72,6 +72,7 @@ public class ItemUpgradeDrain extends ItemUpgradeBase
             if (place(level, pedestal, storage, stored, target, state))
             {
                 useFuel(pedestal, distance, false);
+                transferParticles(level, pedestal, TransportTypes.FLUIDS.get(), pedestal.getBlockPos(), target, stored);
                 blocks--;
             }
         }

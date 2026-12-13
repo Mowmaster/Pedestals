@@ -8,6 +8,7 @@ import com.mowmaster.ironpedestals.Config;
 import com.mowmaster.ironpedestals.Items.Storage.StoragePacketItem;
 import com.mowmaster.ironpedestals.Items.Tools.LinkingToolItem;
 import com.mowmaster.ironpedestals.Items.Upgrades.Pedestal.*;
+import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeBaseItem;
 import com.mowmaster.ironpedestals.Items.WorkCards.WorkCardPedestalsItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -49,8 +50,8 @@ public class ItemRegistry {
             properties -> new StoragePacketItem(properties, TransportTypes.EXPERIENCE));
 
     // ---- Upgrades (same ids as 1.20) ----
-    // The blank coin every upgrade is crafted from; it isn't an upgrade itself
-    public static final DeferredItem<Item> PEDESTAL_UPGRADE_BASE = PEDESTAL_ITEMS.registerSimpleItem("upgrade_pedestal_base");
+    // The blank coin every upgrade is crafted from; it isn't an upgrade itself, but it has a tier (UpgradeBaseItem)
+    public static final DeferredItem<UpgradeBaseItem> PEDESTAL_UPGRADE_BASE = PEDESTAL_ITEMS.registerItem("upgrade_pedestal_base", UpgradeBaseItem::new);
     public static final DeferredItem<ItemUpgradeImport> PEDESTAL_UPGRADE_IMPORT = PEDESTAL_ITEMS.registerItem("upgrade_pedestal_import", ItemUpgradeImport::new);
     public static final DeferredItem<ItemUpgradeExport> PEDESTAL_UPGRADE_EXPORT = PEDESTAL_ITEMS.registerItem("upgrade_pedestal_export", ItemUpgradeExport::new);
     public static final DeferredItem<ItemUpgradeMagnet> PEDESTAL_UPGRADE_MAGNET = PEDESTAL_ITEMS.registerItem("upgrade_pedestal_magnet", ItemUpgradeMagnet::new);

@@ -8,6 +8,7 @@ import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeModifiers;
 import com.mowmaster.ironpedestals.Recipes.MaterialGeneratorRecipe;
 import com.mowmaster.ironpedestals.Recipes.PedestalRecipeInput;
 import com.mowmaster.ironpedestals.Recipes.PedestalRecipes;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -54,6 +55,7 @@ public class ItemUpgradeMaterialGenerator extends ItemUpgradeBase
         Optional<RecipeHolder<MaterialGeneratorRecipe>> recipe = level.recipeAccess().getRecipeFor(PedestalRecipes.MATERIAL_GENERATOR.get(), new PedestalRecipeInput(below, pedestal), level);
         if (recipe.isEmpty())
         {
+            pedestal.reportProblem(PedestalPart.UPGRADE, "generator_no_recipe", below.getHoverName());
             pedestal.spawnParticles(level, pedestal.getBlockPos().getX() + 0.5, pedestal.getBlockPos().getY() + 1.0, pedestal.getBlockPos().getZ() + 0.5, 0x323232);
             return;
         }

@@ -8,8 +8,8 @@ import com.mowmaster.ironpedestals.Items.Augments.AugmentType;
 import com.mowmaster.ironpedestals.Menus.PedestalLinkPayload;
 import com.mowmaster.ironpedestals.Menus.PedestalMenu;
 import com.mowmaster.ironpedestals.Menus.PedestalPart;
-import com.mowmaster.mowlib.items.workcards.WorkCardItem;
 import com.mowmaster.ironpedestals.Menus.PedestalSlots;
+import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
 import com.mowmaster.mowlib.MowLibReferences;
 import com.mowmaster.mowlib.client.MowLibClientParticles;
 import com.mowmaster.mowlib.client.SlotGrid;
@@ -80,7 +80,7 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
     private static final int GAUGE_STEP = 12;
     private static final int GAUGE_HEIGHT = PedestalMenu.ROWS * 18;
     private static final int TICK = 0x993B2A1A;
-    // The "!" on the work card slot when some of its positions are out of range: a red tag over the slot's top right
+    // The "!" on a slot when something stops that row's upgrade working: a red tag over the slot's top right
     private static final int WARNING_WIDTH = 6;
     private static final int WARNING_HEIGHT = 9;
     private static final int WARNING_RED = 0xFFD0302A;
@@ -144,6 +144,7 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
             }
         }
         extractAugmentButtons(graphics);
+        extractAreaToggles(graphics);
         extractGauges(graphics);
         extractLinks(graphics);
     }
@@ -373,18 +374,24 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)
     {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        extractWorkCardWarning(graphics);
+        extractProblemTags(graphics);
         Level level = pedestal().getLevel();
         int row = linkRowAt(mouseX, mouseY);
-        WorkCardWarning warning = workCardWarningAt(mouseX, mouseY);
-        if (warning != null)
+        ProblemTag tag = problemTagAt(mouseX, mouseY);
+        int areaRow = areaToggleAt(mouseX, mouseY);
+        if (tag != null)
         {
-            // Over a "!": how many of that row's card's positions are too far (before the slot's own item tooltip)
-            int total = WorkCardItem.getStoredPositions(pedestal().getWorkCard(warning.row())).size();
-            int range = pedestal().inRow(warning.row(), pedestal()::getWorkRange);
+            // Over a "!": why that slot's upgrade isn't working (before the slot's own item tooltip)
             List<Component> lines = new ArrayList<>();
-            lines.add(Component.translatable(MODID + ".screen.workcard_out_of_range").withStyle(ChatFormatting.RED));
-            lines.add(Component.translatable(MODID + ".screen.workcard_out_of_range_count", warning.outOfRange(), total, range));
+            lines.add(Component.translatable(MODID + ".screen.problems").withStyle(ChatFormatting.RED));
+            tag.lines().forEach(line -> lines.add(line.copy().withStyle(ChatFormatting.GRAY)));
+            graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
+        }
+        else if (areaRow >= 0 && level != null)
+        {
+            boolean on = PedestalWorkAreas.isShown(level.dimension(), pedestal().getBlockPos(), areaRow);
+            List<Component> lines = List.of(Component.translatable(MODID + (on ? ".screen.work_area_hide" : ".screen.work_area_show")),
+                    Component.translatable(MODID + ".screen.work_area_red").withStyle(ChatFormatting.GRAY));
             graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
         }
         else if (row >= 0 && level != null)
@@ -431,48 +438,94 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
         }
     }
 
-    // ---- Work card range warning ----
+    // ---- Problems: a red "!" on a slot ----
 
-    // A "!" tag: where it is, the upgrade row it's for, and how many of that row's card's positions are out of range.
-    // A record is a small class whose fields are set once; Java writes the constructor, the x() / row()... getters,
-    // equals and hashCode itself (Java 16+).
-    private record WorkCardWarning(int x, int y, int row, int outOfRange) {}
+    // A "!" tag: where it is, and the reasons it shows when hovered (the row's problems for that slot, from the
+    // server: BasePedestalBlockEntity#getProblems). A record is a small class whose fields are set once; Java writes
+    // the constructor, the x() / lines()... getters, equals and hashCode itself (Java 16+).
+    private record ProblemTag(int x, int y, List<Component> lines) {}
 
-    // A tag on every showing work card slot whose own card has positions further away than its row's upgrade reaches
-    // (worked out in that row: inRow, see BasePedestalBlockEntity). A row using the first row's card shows none: the
-    // tag is on the card itself.
-    private List<WorkCardWarning> workCardWarnings()
+    // A tag on every part slot with problems. A problem for a slot that isn't showing (the work card slot of an
+    // upgrade that takes none) goes on that row's upgrade slot instead.
+    private List<ProblemTag> problemTags()
     {
-        List<WorkCardWarning> warnings = new ArrayList<>();
+        List<ProblemTag> tags = new ArrayList<>();
         for (Slot slot : menu.slots)
         {
-            if (!(slot instanceof PedestalSlots.Part part) || part.getPart() != PedestalPart.WORK_CARD || !slot.isActive() || !slot.hasItem()) continue;
-            int outOfRange = pedestal().inRow(part.getRow(), pedestal()::getWorkCardPositionsOutOfRange).size();
-            if (outOfRange > 0) warnings.add(new WorkCardWarning(leftPos + slot.x + 12, topPos + slot.y - 3, part.getRow(), outOfRange));
+            if (!(slot instanceof PedestalSlots.Part part) || !slot.isActive()) continue;
+            List<Component> lines = new ArrayList<>();
+            for (UpgradeProblem problem : pedestal().getProblems(part.getRow()))
+            {
+                PedestalPart shownOn = problem.part() == PedestalPart.WORK_CARD && !menu.showsWorkCard(part.getRow()) ? PedestalPart.UPGRADE : problem.part();
+                if (shownOn == part.getPart()) lines.add(problem.message());
+            }
+            if (!lines.isEmpty()) tags.add(new ProblemTag(leftPos + slot.x + 12, topPos + slot.y - 3, lines));
         }
-        return warnings;
+        return tags;
     }
 
-    private @Nullable WorkCardWarning workCardWarningAt(double mouseX, double mouseY)
+    private @Nullable ProblemTag problemTagAt(double mouseX, double mouseY)
     {
-        for (WorkCardWarning warning : workCardWarnings())
+        for (ProblemTag tag : problemTags())
         {
-            if (mouseX >= warning.x() && mouseX < warning.x() + WARNING_WIDTH && mouseY >= warning.y() && mouseY < warning.y() + WARNING_HEIGHT) return warning;
+            if (mouseX >= tag.x() && mouseX < tag.x() + WARNING_WIDTH && mouseY >= tag.y() && mouseY < tag.y() + WARNING_HEIGHT) return tag;
         }
         return null;
     }
 
     // Small red tags with a white "!". nextStratum: a new layer above everything drawn so far, so the tag sits over
-    // the card's item (items are drawn in their own pass, after plain fills and text of the same layer).
-    private void extractWorkCardWarning(GuiGraphicsExtractor graphics)
+    // the slot's item (items are drawn in their own pass, after plain fills and text of the same layer).
+    private void extractProblemTags(GuiGraphicsExtractor graphics)
     {
-        List<WorkCardWarning> warnings = workCardWarnings();
-        if (warnings.isEmpty()) return;
+        List<ProblemTag> tags = problemTags();
+        if (tags.isEmpty()) return;
         graphics.nextStratum();
-        for (WorkCardWarning warning : warnings)
+        for (ProblemTag tag : tags)
         {
-            graphics.fill(warning.x(), warning.y(), warning.x() + WARNING_WIDTH, warning.y() + WARNING_HEIGHT, WARNING_RED);
-            graphics.text(font, "!", warning.x() + (WARNING_WIDTH - font.width("!")) / 2 + 1, warning.y() + 1, 0xFFFFFFFF, false);
+            graphics.fill(tag.x(), tag.y(), tag.x() + WARNING_WIDTH, tag.y() + WARNING_HEIGHT, WARNING_RED);
+            graphics.text(font, "!", tag.x() + (WARNING_WIDTH - font.width("!")) / 2 + 1, tag.y() + 1, 0xFFFFFFFF, false);
+        }
+    }
+
+    // ---- Work area toggles ----
+    // A small box right of each upgrade row's slots (when its upgrade takes a work card, or it has one): click it to
+    // outline what the card selects in the world (PedestalWorkAreas). Filled with the row's outline colour while on.
+
+    private boolean showsAreaToggle(int row)
+    {
+        return menu.showsWorkCard(row) || !pedestal().inRow(row, pedestal()::getWorkCard).isEmpty();
+    }
+
+    private int areaToggleX()
+    {
+        return leftPos + PedestalMenu.AREA_TOGGLE_X;
+    }
+
+    private int areaToggleY(int row)
+    {
+        return topPos + PedestalMenu.PARTS_Y + row * PedestalMenu.ROW_HEIGHT + 4;
+    }
+
+    // The row whose toggle is under the point, or -1
+    private int areaToggleAt(double mouseX, double mouseY)
+    {
+        if (mouseX < areaToggleX() || mouseX >= areaToggleX() + BOX) return -1;
+        for (int row = 0; row < menu.getUpgradeRows(); row++)
+        {
+            if (showsAreaToggle(row) && mouseY >= areaToggleY(row) && mouseY < areaToggleY(row) + BOX) return row;
+        }
+        return -1;
+    }
+
+    private void extractAreaToggles(GuiGraphicsExtractor graphics)
+    {
+        Level level = pedestal().getLevel();
+        if (level == null) return;
+        for (int row = 0; row < menu.getUpgradeRows(); row++)
+        {
+            if (!showsAreaToggle(row)) continue;
+            boolean on = PedestalWorkAreas.isShown(level.dimension(), pedestal().getBlockPos(), row);
+            box(graphics, areaToggleX(), areaToggleY(row), on ? PedestalWorkAreas.colorFor(row) : SLOT_FILL);
         }
     }
 
@@ -520,6 +573,12 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT)
         {
             Level level = pedestal().getLevel();
+            int areaRow = areaToggleAt(event.x(), event.y());
+            if (areaRow >= 0 && level != null)
+            {
+                PedestalWorkAreas.toggle(level.dimension(), pedestal().getBlockPos(), areaRow);
+                return true;
+            }
             int row = linkRowAt(event.x(), event.y());
             if (row >= 0 && level != null)
             {

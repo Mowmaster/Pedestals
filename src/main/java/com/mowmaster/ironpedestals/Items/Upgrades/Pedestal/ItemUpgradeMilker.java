@@ -80,6 +80,7 @@ public class ItemUpgradeMilker extends ItemUpgradeBase
                     continue; // no milk fluid (or no room): nothing was taken from the pedestal
                 }
                 useFuel(pedestal, distance, false);
+                pedestal.spawnParticles(level, animal.getX(), animal.getY() + animal.getBbHeight() / 2, animal.getZ(), 0xFFFFFF);
             }
             finally
             {

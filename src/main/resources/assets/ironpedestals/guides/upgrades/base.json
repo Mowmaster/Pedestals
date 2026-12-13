@@ -30,6 +30,17 @@
     {
       "type": "idle",
       "ticks": 120
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.base.2"
+      },
+      "ticks": 160
+    },
+    {
+      "type": "idle",
+      "ticks": 160
     }
   ]
 }

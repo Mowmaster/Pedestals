@@ -202,6 +202,17 @@
     {
       "type": "idle",
       "ticks": 130
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.workcards.6"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 130
     }
   ]
 }

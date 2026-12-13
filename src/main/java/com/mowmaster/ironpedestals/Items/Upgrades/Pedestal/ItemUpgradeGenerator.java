@@ -6,6 +6,7 @@ import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
 import com.mowmaster.ironpedestals.Config;
 import com.mowmaster.ironpedestals.Items.Upgrades.ItemUpgradeBase;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeModifiers;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
@@ -68,7 +69,11 @@ public class ItemUpgradeGenerator extends ItemUpgradeBase
         ItemStack fuel = pedestal.getItemInPedestal();
         if (fuel.isEmpty()) return;
         int burnTime = getBurnTime(level, pedestal, fuel.copyWithCount(1));
-        if (burnTime <= 0) return;
+        if (burnTime <= 0)
+        {
+            pedestal.reportProblem(PedestalPart.UPGRADE, "not_fuel", fuel.getHoverName());
+            return;
+        }
         ItemStackTemplate remainder = fuel.getCraftingRemainder();
         try (Transaction transaction = Transaction.openRoot())
         {

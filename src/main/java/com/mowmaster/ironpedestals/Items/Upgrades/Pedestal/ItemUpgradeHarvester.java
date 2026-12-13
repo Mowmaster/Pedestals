@@ -89,7 +89,11 @@ public class ItemUpgradeHarvester extends ItemUpgradeBase
                 boolean harvested = gentle && age != null && !isTallPlant(state.getBlock())
                         ? replant(level, player, target, state, age)
                         : MowLibBlockActions.breakBlock(level, player, target, target);
-                if (harvested) useFuel(pedestal, distance, false);
+                if (harvested)
+                {
+                    useFuel(pedestal, distance, false);
+                    pedestal.spawnParticles(level, target, 0xFFF600); // yellow, as in 1.20
+                }
             }
         }
         finally

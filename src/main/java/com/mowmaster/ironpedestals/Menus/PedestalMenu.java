@@ -47,6 +47,8 @@ public class PedestalMenu extends AbstractContainerMenu
     public static final int ROW_HEIGHT = 18;
     public static final int ROW_LABEL_X = 84;
     public static final int AUGMENTS_X = 116;
+    // Each row's work area toggle (a small box the screen draws, see PedestalWorkAreas)
+    public static final int AREA_TOGGLE_X = 100;
     // With one upgrade row; inventoryY() and height() add the extra rows
     private static final int INVENTORY_Y = 112;
     public static final int WIDTH = 176;

@@ -4,6 +4,8 @@ import com.mowmaster.mowlib.transport.TransportType;
 import com.mowmaster.mowlib.transport.TransportTypes;
 import com.mowmaster.mowlib.util.MowLibOwner;
 import com.mowmaster.mowlib.workcard.WorkCardType;
+import com.mowmaster.mowlib.workcard.IWorkCard;
+import com.mowmaster.mowlib.items.workcards.WorkCardItem;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.PedestalFakePlayer;
 import com.mowmaster.ironpedestals.Config;
@@ -12,6 +14,8 @@ import com.mowmaster.ironpedestals.Items.PedestalDataComponents;
 import com.mowmaster.ironpedestals.IronPedestalReferences;
 import com.mowmaster.ironpedestals.Transport.PedestalTransportRules;
 import com.mowmaster.ironpedestals.api.upgrade.IPedestalUpgrade;
+import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +32,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -201,6 +206,91 @@ public abstract class ItemUpgradeBase extends Item implements IPedestalUpgrade
         return pedestal.getTierValues().workRange().getAsInt();
     }
 
+    // ---- Problems (the menu's red "!") ----
+
+    // Whether the upgrade can't do anything without a work card (most that take one). Upgrades for which the card
+    // only adds something (the enchanter's power blocks, the anvil's input pedestals) return false.
+    protected boolean needsWorkCard(ItemStack upgrade)
+    {
+        return getWorkCardType(upgrade) != null;
+    }
+
+    // Whether the upgrade works on the inventory of the block the pedestal stands on (the furnaces, bottler...)
+    protected boolean needsInventoryBelow(ItemStack upgrade)
+    {
+        return false;
+    }
+
+    // What every upgrade checks; subclasses add their own and call super.findProblems first
+    @Override
+    public void findProblems(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade, Consumer<UpgradeProblem> problems)
+    {
+        if (pedestal.isPowered()) problems.accept(UpgradeProblem.of(PedestalPart.UPGRADE, "redstone"));
+        findWorkCardProblems(pedestal, upgrade, problems);
+
+        Config.ToolRules rules = getToolRules();
+        if (rules != null && rules.require().getAsBoolean() && !pedestal.hasTool())
+        {
+            problems.accept(UpgradeProblem.of(PedestalPart.TOOL, "no_tool"));
+        }
+        else if (wearsTool(pedestal))
+        {
+            ItemStack tool = pedestal.getTool();
+            if (tool.isDamageableItem() && tool.getMaxDamage() - tool.getDamageValue() <= 1) problems.accept(UpgradeProblem.of(PedestalPart.TOOL, "tool_worn"));
+        }
+
+        if (needsInventoryBelow(upgrade) && getInventoryBelow(level, pedestal) == null)
+        {
+            problems.accept(UpgradeProblem.of(PedestalPart.UPGRADE, "no_inventory"));
+        }
+    }
+
+    // The work card: missing, the wrong kind, nothing selected, only one corner, too far away, or too big
+    private void findWorkCardProblems(BasePedestalBlockEntity pedestal, ItemStack upgrade, Consumer<UpgradeProblem> problems)
+    {
+        WorkCardType wanted = getWorkCardType(upgrade);
+        if (wanted == null)
+        {
+            // A card in this row that its upgrade never reads (a card it shares from the first row is that row's)
+            if (!pedestal.getOwnWorkCard().isEmpty()) problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, "card_unused"));
+            return;
+        }
+        ItemStack card = pedestal.getWorkCard();
+        if (!(card.getItem() instanceof IWorkCard workCard))
+        {
+            if (needsWorkCard(upgrade)) problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, "no_card", wanted.getName()));
+            return;
+        }
+        WorkCardType cardType = workCard.getWorkCardType();
+        if (!wanted.accepts(cardType))
+        {
+            problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, "wrong_card", cardType.getName(), wanted.getName()));
+            return;
+        }
+        List<BlockPos> stored = WorkCardItem.getStoredPositions(card);
+        if (stored.isEmpty())
+        {
+            problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, "card_empty"));
+            return;
+        }
+        if (cardType == WorkCardType.AREA && stored.size() < 2)
+        {
+            problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, "area_one_corner"));
+            return;
+        }
+        int outOfRange = pedestal.getWorkCardPositionsOutOfRange().size();
+        if (outOfRange > 0)
+        {
+            // An area works only when both corners are in range; locations skip the ones that aren't
+            String key = cardType == WorkCardType.AREA ? "area_out_of_range" : "out_of_range";
+            problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, key, outOfRange, stored.size(), pedestal.getWorkRange()));
+        }
+        else if (cardType == WorkCardType.AREA && pedestal.getWorkArea().isEmpty())
+        {
+            problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, "area_too_big", pedestal.getMaxAreaSize() + 1));
+        }
+    }
+
     // ---- Fuel ----
 
     // The upgrade's energy/experience costs (from Config), or null if it never uses fuel
@@ -209,11 +299,18 @@ public abstract class ItemUpgradeBase extends Item implements IPedestalUpgrade
         return null;
     }
 
-    // Takes the fuel for one operation at distance blocks from the pedestal (simulate = only check)
+    // Takes the fuel for one operation at distance blocks from the pedestal (simulate = only check). When there isn't
+    // enough, the menu says which one is short (reportProblem).
     protected boolean useFuel(BasePedestalBlockEntity pedestal, int distance, boolean simulate)
     {
         Config.FuelCost cost = getFuelCost();
-        return cost == null || pedestal.removeFuel(cost.energyCost(distance), cost.experienceCost(distance), simulate);
+        if (cost == null) return true;
+        int energy = cost.energyCost(distance);
+        int experience = cost.experienceCost(distance);
+        if (pedestal.removeFuel(energy, experience, simulate)) return true;
+        if (energy > 0 && !pedestal.removeFuel(energy, 0, true)) pedestal.reportProblem(PedestalPart.UPGRADE, "no_energy");
+        if (experience > 0 && !pedestal.removeFuel(0, experience, true)) pedestal.reportProblem(PedestalPart.UPGRADE, "no_experience");
+        return false;
     }
 
     // Blocks between two positions, rounded (1.20's getDistanceBetweenPoints)
@@ -375,6 +472,14 @@ public abstract class ItemUpgradeBase extends Item implements IPedestalUpgrade
             if (handler != null) return handler;
         }
         return null;
+    }
+
+    // Particles flying from one block to another in the type's colour (the resource's own, a fluid's tint..., when
+    // given), like a link transfer. Only with the pedestal's particles on.
+    protected static <R extends Resource> void transferParticles(ServerLevel level, BasePedestalBlockEntity pedestal, TransportType<R> type,
+                                                                BlockPos from, BlockPos to, @Nullable R resource)
+    {
+        if (pedestal.canSpawnParticles()) type.sendTransferParticles(level, Vec3.atCenterOf(from), Vec3.atCenterOf(to), resource);
     }
 
     // A position counter kept in the pedestal's upgrade data: returns the current index (0 to size-1), and moves

@@ -69,7 +69,11 @@
       "text": {
         "translate": "guide.ironpedestals.upgrades.pump.1"
       },
-      "ticks": 110
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 100
     },
     {
       "type": "highlight",
@@ -94,7 +98,7 @@
       "text": {
         "translate": "guide.ironpedestals.upgrades.pump.2"
       },
-      "ticks": 120
+      "ticks": 130
     },
     {
       "type": "hide",
@@ -164,6 +168,28 @@
     {
       "type": "idle",
       "ticks": 130
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.pump.4"
+      },
+      "ticks": 160
+    },
+    {
+      "type": "idle",
+      "ticks": 160
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.pump.5"
+      },
+      "ticks": 160
+    },
+    {
+      "type": "idle",
+      "ticks": 160
     }
   ]
 }

@@ -1,6 +1,8 @@
 package com.mowmaster.ironpedestals.Items.Upgrades.Pedestal;
 
 import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
+import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -11,6 +13,7 @@ import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 // Where the quarry and pump are up to: they work down the work card's area one column at a time, perOperation blocks
 // per step (1.20's _numposition / _numheight / _miny / _boolstop, now in the pedestal's upgrade data).
@@ -58,6 +61,21 @@ public class ColumnWork
         BlockPos column = columns.get(index / steps);
         int top = maxY - (index % steps) * perOperation;
         return new Step(column.getX(), column.getZ(), top, Math.max(minY, top - perOperation + 1));
+    }
+
+    // Why current() has nothing to do in to-bedrock mode, for the menu's "!": the area isn't one layer, or it's done
+    public static void findProblems(BasePedestalBlockEntity pedestal, boolean toBedrock, Consumer<UpgradeProblem> problems)
+    {
+        List<BlockPos> area = pedestal.getWorkPositions();
+        if (!toBedrock || area.isEmpty()) return;
+        if (pedestal.getUpgradeData().getBooleanOr(STOPPED, false))
+        {
+            problems.accept(UpgradeProblem.of(PedestalPart.UPGRADE, "reached_bedrock"));
+        }
+        else if (area.stream().mapToInt(BlockPos::getY).min().orElse(0) != area.stream().mapToInt(BlockPos::getY).max().orElse(0))
+        {
+            problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, "bedrock_needs_flat"));
+        }
     }
 
     // Moves on after a step was done

@@ -6,6 +6,8 @@ import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
 import com.mowmaster.ironpedestals.Config;
 import com.mowmaster.ironpedestals.Items.Upgrades.ItemUpgradeBase;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeModifiers;
+import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +16,7 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.resource.Resource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
+import java.util.function.Consumer;
 
 // Pushes from the pedestal into the block below, for every enabled transport type. Same modifiers as the import upgrade.
 public class ItemUpgradeExport extends ItemUpgradeBase
@@ -33,6 +36,17 @@ public class ItemUpgradeExport extends ItemUpgradeBase
     public @Nullable WorkCardType getWorkCardType(ItemStack upgrade)
     {
         return hasModifier(upgrade, UpgradeModifiers.REMOTE_STORAGE) ? WorkCardType.LOCATIONS : null;
+    }
+
+    // Remote storage works with at most 8 locations (more and it does nothing)
+    @Override
+    public void findProblems(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade, Consumer<UpgradeProblem> problems)
+    {
+        super.findProblems(level, pedestal, upgrade, problems);
+        if (hasModifier(upgrade, UpgradeModifiers.REMOTE_STORAGE) && pedestal.getWorkPositions().size() > ItemUpgradeImport.MAX_REMOTE_LOCATIONS)
+        {
+            problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, "too_many_locations", ItemUpgradeImport.MAX_REMOTE_LOCATIONS));
+        }
     }
 
     @Override
@@ -62,6 +76,7 @@ public class ItemUpgradeExport extends ItemUpgradeBase
         {
             if (type.transfer(pedestal.getStorage(type), to, rate, transaction) <= 0) return false;
             transaction.commit();
+            transferParticles(level, pedestal, type, pedestal.getBlockPos(), target, null);
             return true;
         }
     }

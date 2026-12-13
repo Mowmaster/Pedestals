@@ -39,6 +39,13 @@ public class ItemUpgradePackager extends ItemUpgradeBase
         return true;
     }
 
+    // Packs the inventory it stands on while items are on (other types come from the pedestal itself)
+    @Override
+    protected boolean needsInventoryBelow(ItemStack upgrade)
+    {
+        return canTransport(upgrade, TransportTypes.ITEMS.get());
+    }
+
     @Override
     protected void upgradeAction(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {

@@ -9,12 +9,14 @@ import com.mowmaster.ironpedestals.Items.Upgrades.ItemUpgradeBase;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeModifiers;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeWorld;
 import com.mowmaster.ironpedestals.IronPedestalTags;
+import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+import java.util.function.Consumer;
 
 // Digs out the work card's area a column at a time, (4 + block capacity) blocks down per operation, and drops what
 // it mines on the pedestal (an iron pickaxe if no tool is in). Leaves logs, leaves and the like (the
@@ -50,6 +52,13 @@ public class ItemUpgradeQuarry extends ItemUpgradeBase
     protected @Nullable Config.ToolRules getToolRules()
     {
         return Config.QUARRY_TOOLS;
+    }
+
+    @Override
+    public void findProblems(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade, Consumer<UpgradeProblem> problems)
+    {
+        super.findProblems(level, pedestal, upgrade, problems);
+        ColumnWork.findProblems(pedestal, hasModifier(upgrade, UpgradeModifiers.OPERATE_TO_BEDROCK), problems);
     }
 
     @Override

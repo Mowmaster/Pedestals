@@ -1,6 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "type": "ironpedestals:upgrade_crafting",
   "ingredients": [
     "ironpedestals:upgrade_pedestal_base",
     "minecraft:crafting_table"

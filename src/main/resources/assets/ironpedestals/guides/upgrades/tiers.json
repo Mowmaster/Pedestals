@@ -233,6 +233,17 @@
     {
       "type": "idle",
       "ticks": 100
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.upgrades.tiers.4"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 120
     }
   ]
 }

@@ -2,6 +2,7 @@ package com.mowmaster.ironpedestals.Items.Upgrades.Pedestal;
 
 import com.mowmaster.mowlib.util.MowLibBlockActions;
 import com.mowmaster.mowlib.workcard.WorkCardType;
+import com.mowmaster.mowlib.transport.TransportTypes;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.PedestalFakePlayer;
 import com.mowmaster.ironpedestals.Config;
@@ -62,6 +63,7 @@ public class ItemUpgradeFiller extends ItemUpgradeBase
                 if (MowLibBlockActions.placeBlock(level, player, toPlace, target))
                 {
                     useFuel(pedestal, distance, false);
+                    transferParticles(level, pedestal, TransportTypes.ITEMS.get(), pedestal.getBlockPos(), target, ItemResource.of(toPlace));
                     pedestal.removeItem(ItemResource.of(toPlace), 1, false);
                     blocks--;
                 }

@@ -1,12 +1,15 @@
 package com.mowmaster.ironpedestals.Blocks.Pedestal;
 
 import com.mowmaster.mowlib.ghost.GhostItem;
+import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 // One row of a pedestal's upgrade slots: an upgrade, its tool, work card and filter, and the upgrade's own state for
 // this pedestal. A pedestal has one row per Config.TierValues#upgradeRows (1 up to gold; diamond 2, netherite 3, netherstar 4 by default), and
@@ -25,6 +28,12 @@ final class UpgradeRow
     CompoundTag upgradeData = new CompoundTag();
     // Items the upgrade is missing, shown to players (synced to clients)
     List<GhostItem> ghosts = List.of();
+    // What stops the upgrade working (synced to clients: the menu's red "!"), worked out once a second
+    // (BasePedestalBlockEntity#refreshProblems)
+    List<UpgradeProblem> problems = List.of();
+    // Problems the upgrade reported while working, each with the game time it stops counting unless reported again
+    // (never saved). LinkedHashMap: a map that keeps the order things were put in.
+    final Map<UpgradeProblem, Long> reported = new LinkedHashMap<>();
     // Worked out from the work card when first needed, never saved (see BasePedestalBlockEntity#getWorkPositions)
     @Nullable List<BlockPos> workPositions;
     // The player the upgrade acts as; made again when the upgrade changes (it belongs to the upgrade's owner)

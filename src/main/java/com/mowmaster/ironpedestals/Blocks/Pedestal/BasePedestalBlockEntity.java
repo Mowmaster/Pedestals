@@ -30,6 +30,7 @@ import com.mowmaster.ironpedestals.Transport.PedestalFluidStorage;
 import com.mowmaster.ironpedestals.Transport.PedestalItemStorage;
 import com.mowmaster.ironpedestals.Transport.PedestalTransportRules;
 import com.mowmaster.ironpedestals.api.upgrade.IPedestalUpgrade;
+import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
 import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -75,6 +76,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -716,6 +718,8 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         row.workPositions = null;
         row.fakePlayer = null;
         row.ghosts = List.of();
+        row.problems = List.of();
+        row.reported.clear();
         setChanged();
     }
 
@@ -815,6 +819,12 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
             if (!other.workCard.isEmpty()) return other.workCard;
         }
         return ItemStack.EMPTY;
+    }
+
+    // The active row's own work card (empty if it uses the first row's, or none)
+    public ItemStack getOwnWorkCard()
+    {
+        return row().workCard;
     }
 
     // One row's own work card (empty if it has none)
@@ -965,6 +975,68 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         if (GhostItem.same(row().ghosts, newGhosts)) return;
         row().ghosts = List.copyOf(newGhosts);
         update();
+    }
+
+    // ---- Problems (the menu's red "!") ----
+    // Each row keeps a list of what stops its upgrade working (UpgradeProblem: which slot, and why). Once a second
+    // the upgrade lists what it can see (IPedestalUpgrade#findProblems: wrong work card, no tool...), plus what it
+    // reported while working (reportProblem: not enough energy for that block...). Clients only get the list when
+    // it changed.
+
+    // How long a reported problem stays without being reported again: a few operations, so it doesn't flicker
+    private static final int REPORTED_PROBLEM_TICKS = 60;
+
+    // The active row's upgrade can't do something right now, and the player should know why
+    public void reportProblem(UpgradeProblem problem)
+    {
+        if (level == null || level.isClientSide()) return;
+        int hold = REPORTED_PROBLEM_TICKS;
+        if (row().upgrade.getItem() instanceof ItemUpgradeBase base) hold = Math.max(hold, base.getOperationTicks(row().upgrade) * 2 + 20);
+        row().reported.put(problem, level.getGameTime() + hold);
+    }
+
+    public void reportProblem(PedestalPart part, String key, Object... args)
+    {
+        reportProblem(UpgradeProblem.of(part, key, args));
+    }
+
+    // One row's problems (the client's copy is what the server last sent)
+    public List<UpgradeProblem> getProblems(int row)
+    {
+        return row(row).problems;
+    }
+
+    private void refreshProblems(ServerLevel serverLevel)
+    {
+        boolean changed = false;
+        long now = serverLevel.getGameTime();
+        for (int index = 0; index < rows.size(); index++)
+        {
+            UpgradeRow row = rows.get(index);
+            // LinkedHashSet: no doubles, in the order they were added
+            Set<UpgradeProblem> found = new LinkedHashSet<>();
+            if (row.upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade)
+            {
+                ItemStack upgrade = row.upgrade;
+                runInRow(index, () -> pedestalUpgrade.findProblems(serverLevel, this, upgrade, found::add));
+            }
+            // Map#values() is a live view: removeIf on it removes those entries from the map
+            row.reported.values().removeIf(until -> until < now);
+            found.addAll(row.reported.keySet());
+            List<UpgradeProblem> problems = List.copyOf(found);
+            if (!problems.equals(row.problems))
+            {
+                row.problems = problems;
+                changed = true;
+            }
+        }
+        if (changed) update();
+        // Red dust above a pedestal with a problem in any row, once a second (1.20 showed it when an upgrade stopped)
+        if (rows.stream().anyMatch(row -> !row.problems.isEmpty()))
+        {
+            BlockPos above = getPosAbove();
+            spawnParticles(serverLevel, above.getX() + 0.5, above.getY() + 0.2, above.getZ() + 0.5, 0xFF3737);
+        }
     }
 
     // ---- Fake player ----
@@ -1153,6 +1225,7 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         {
             resizeStorages(true);
             resizeRows(true);
+            refreshProblems(serverLevel);
         }
 
         // Every half second at most: send clients the fluid / energy / experience changes (onStorageChanged)
@@ -1343,6 +1416,7 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         if (!row.workCard.isEmpty()) output.store("work_card", ItemStack.CODEC, row.workCard);
         if (!row.ghosts.isEmpty()) output.store("ghosts", GhostItem.CODEC.listOf(), row.ghosts);
         if (!row.upgradeData.isEmpty()) output.store("upgrade_data", CompoundTag.CODEC, row.upgradeData);
+        if (!row.problems.isEmpty()) output.store("problems", UpgradeProblem.CODEC.listOf(), row.problems);
     }
 
     private static UpgradeRow loadRow(ValueInput input)
@@ -1354,6 +1428,7 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         row.workCard = input.read("work_card", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         row.ghosts = input.read("ghosts", GhostItem.CODEC.listOf()).orElse(List.of());
         row.upgradeData = input.read("upgrade_data", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        row.problems = input.read("problems", UpgradeProblem.CODEC.listOf()).orElse(List.of());
         return row;
     }
 

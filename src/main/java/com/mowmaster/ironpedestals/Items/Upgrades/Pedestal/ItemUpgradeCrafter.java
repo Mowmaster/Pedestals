@@ -4,6 +4,8 @@ import com.mowmaster.mowlib.workcard.WorkCardType;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
 import com.mowmaster.ironpedestals.Items.Upgrades.ItemUpgradeBase;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeModifiers;
+import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -19,6 +21,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 // A crafting table made of ironpedestals: the ironpedestals on a ironpedestals work card are the grid, in the order they were
 // selected (4 ironpedestals = 2x2, 9 = 3x3; empty ironpedestals are empty slots). Uses one item from each, leaves container
@@ -36,6 +39,14 @@ public class ItemUpgradeCrafter extends ItemUpgradeBase
         return WorkCardType.MACHINES;
     }
 
+    // A 3x3 grid at most
+    @Override
+    public void findProblems(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade, Consumer<UpgradeProblem> problems)
+    {
+        super.findProblems(level, pedestal, upgrade, problems);
+        if (pedestal.getWorkPositions().size() > 9) problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, "too_many_locations", 9));
+    }
+
     @Override
     protected void upgradeAction(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {
@@ -49,6 +60,7 @@ public class ItemUpgradeCrafter extends ItemUpgradeBase
             if (!(level.getBlockEntity(pos) instanceof BasePedestalBlockEntity ingredientPedestal))
             {
                 pedestal.spawnParticles(level, pedestal.getPosAbove(), 0xFF0000); // a selected pedestal is gone
+                pedestal.reportProblem(PedestalPart.WORK_CARD, "not_a_pedestal", pos.toShortString());
                 return;
             }
             grid.add(ingredientPedestal);

@@ -89,6 +89,13 @@ public class ItemUpgradeRecycler extends ItemUpgradeBase
         return stack.typeHolder().getData(IronPedestalDataMaps.RECYCLING);
     }
 
+    // Works on the inventory of the block it stands on: the menu says so when there's none
+    @Override
+    protected boolean needsInventoryBelow(ItemStack upgrade)
+    {
+        return true;
+    }
+
     @Override
     protected void upgradeAction(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {

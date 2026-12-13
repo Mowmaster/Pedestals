@@ -77,6 +77,7 @@ public class ItemUpgradeFertilizer extends ItemUpgradeBase
             else if (state.isRandomlyTicking())
             {
                 state.randomTick(level, target, level.getRandom());
+                pedestal.spawnParticles(level, target, 0xF0F0F0); // bone meal shows its own; a random tick doesn't
                 worked = true;
             }
             if (worked) useFuel(pedestal, distance, false);

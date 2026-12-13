@@ -105,6 +105,17 @@
       "text": {
         "translate": "guide.ironpedestals.pedestal.upgrades.4"
       },
+      "ticks": 170
+    },
+    {
+      "type": "idle",
+      "ticks": 170
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.upgrades.5"
+      },
       "ticks": 140,
       "point": [
         2.5,

@@ -6,6 +6,8 @@ import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
 import com.mowmaster.ironpedestals.Config;
 import com.mowmaster.ironpedestals.Items.Upgrades.ItemUpgradeBase;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeModifiers;
+import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +19,7 @@ import net.neoforged.neoforge.transfer.resource.Resource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 
 // Pulls from the block below into the pedestal: the first thing it can take of every enabled transport type
 // (items, fluids, energy, experience, add-on types). Modifiers: speed, capacity (per type), entity containers
@@ -41,12 +44,25 @@ public class ItemUpgradeImport extends ItemUpgradeBase
         return hasModifier(upgrade, UpgradeModifiers.REMOTE_STORAGE) ? WorkCardType.LOCATIONS : null;
     }
 
+    static final int MAX_REMOTE_LOCATIONS = 8;
+
     // The block below, or the work card's locations (at most 8)
     protected static List<BlockPos> getTargets(BasePedestalBlockEntity pedestal, ItemStack upgrade, ItemUpgradeBase base)
     {
         if (!base.hasModifier(upgrade, UpgradeModifiers.REMOTE_STORAGE)) return List.of(pedestal.getPosBelow());
         List<BlockPos> positions = pedestal.getWorkPositions();
-        return positions.size() > 8 ? List.of() : positions;
+        return positions.size() > MAX_REMOTE_LOCATIONS ? List.of() : positions;
+    }
+
+    // Remote storage works with at most 8 locations (more and it does nothing)
+    @Override
+    public void findProblems(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade, Consumer<UpgradeProblem> problems)
+    {
+        super.findProblems(level, pedestal, upgrade, problems);
+        if (hasModifier(upgrade, UpgradeModifiers.REMOTE_STORAGE) && pedestal.getWorkPositions().size() > MAX_REMOTE_LOCATIONS)
+        {
+            problems.accept(UpgradeProblem.of(PedestalPart.WORK_CARD, "too_many_locations", MAX_REMOTE_LOCATIONS));
+        }
     }
 
     @Override
@@ -77,6 +93,7 @@ public class ItemUpgradeImport extends ItemUpgradeBase
             // The first thing that can move, up to the rate (1.20 took from the first slot that had something)
             if (ResourceHandlerUtil.moveFirstStacking(from, pedestal.getStorage(type), resource -> true, rate, transaction) == null) return false;
             transaction.commit();
+            transferParticles(level, pedestal, type, target, pedestal.getBlockPos(), null);
             return true;
         }
     }

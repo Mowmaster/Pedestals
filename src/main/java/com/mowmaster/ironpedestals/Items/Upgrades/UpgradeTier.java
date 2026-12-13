@@ -2,6 +2,7 @@ package com.mowmaster.ironpedestals.Items.Upgrades;
 
 import com.mowmaster.ironpedestals.Config;
 import com.mowmaster.ironpedestals.Items.PedestalDataComponents;
+import com.mowmaster.ironpedestals.Items.ItemRegistry;
 import com.mowmaster.mowlib.datamaps.CBBlockColor;
 import com.mowmaster.mowlib.datamaps.CBDataMaps;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.PedestalTier;
@@ -76,6 +77,13 @@ public enum UpgradeTier
     public static UpgradeTier of(ItemStack stack)
     {
         return byTier(stack.getOrDefault(PedestalDataComponents.UPGRADE_TIER.get(), 0));
+    }
+
+    // What carries a tier: upgrades and the upgrade base (an upgrade crafted from a base gets its tier,
+    // UpgradeCraftingRecipe)
+    public static boolean canHaveTier(ItemStack stack)
+    {
+        return stack.getItem() instanceof ItemUpgradeBase || stack.is(ItemRegistry.PEDESTAL_UPGRADE_BASE.get());
     }
 
     // A copy of the stack (count 1) at this tier

@@ -70,6 +70,13 @@ public class ItemUpgradeCooking<T extends AbstractCookingRecipe> extends ItemUpg
         if (!pedestal.isPowered()) upgradeAction(level, pedestal, upgrade);
     }
 
+    // Works on the inventory of the block it stands on: the menu says so when there's none
+    @Override
+    protected boolean needsInventoryBelow(ItemStack upgrade)
+    {
+        return true;
+    }
+
     @Override
     protected void upgradeAction(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {

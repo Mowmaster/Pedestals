@@ -73,6 +73,7 @@ public class ItemUpgradeShearer extends ItemUpgradeBase
                         .forEach(drop -> shearable.spawnShearedDrop(level, entity.blockPosition(), drop));
                 if (wearsTool(pedestal)) shears.hurtAndBreak(1, player, InteractionHand.MAIN_HAND);
                 useFuel(pedestal, distance, false);
+                pedestal.spawnParticles(level, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 0xFFFFFF);
                 if (!superSpeed) return;
             }
         }

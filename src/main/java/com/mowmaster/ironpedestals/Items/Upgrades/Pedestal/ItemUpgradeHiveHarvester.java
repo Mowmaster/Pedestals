@@ -86,6 +86,7 @@ public class ItemUpgradeHiveHarvester extends ItemUpgradeBase
             if (!state.useItemOn(held, level, player, InteractionHand.MAIN_HAND, hit).consumesAction()) return;
 
             useFuel(pedestal, distance, false);
+            pedestal.spawnParticles(level, target.above(), 0xFFF600);
             if (useBottle) pedestal.removeItem(ItemResource.of(bottles), 1, false);
             // Anything that ended up in the fake player's inventory drops by the hive
             for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++)

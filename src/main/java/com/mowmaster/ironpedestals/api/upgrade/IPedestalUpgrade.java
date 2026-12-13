@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 
 // Implemented by upgrade items. A pedestal holds one upgrade and calls it every server tick.
 // Most upgrades should extend ItemUpgradeBase instead, which adds the work speed, modifiers, fuel, tools, mode
@@ -58,6 +59,14 @@ public interface IPedestalUpgrade
     default int getWorkRange(BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {
         return 0;
+    }
+
+    // What stops the upgrade working right now (a missing or wrong work card, no tool, no energy...), each as an
+    // UpgradeProblem: the menu shows a red "!" on that slot and explains it. The pedestal calls this once a second,
+    // in the upgrade's row (so getWorkCard(), getTool()... are this row's). Consumer<T>: something you hand values to
+    // (here: problems.accept(problem)).
+    default void findProblems(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade, Consumer<UpgradeProblem> problems)
+    {
     }
 
     // The tool used when none is inserted (e.g. the breaker acts like a stone pickaxe)

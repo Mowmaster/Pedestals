@@ -146,6 +146,16 @@ public class Config {
     public static final ModConfigSpec.BooleanValue PUMP_WATERLOGGED = BUILDER
             .comment("The pump also takes water out of waterlogged blocks")
             .define("upgrade_pump_waterlogged", false);
+    public static final ModConfigSpec.BooleanValue PUMP_INFINITE = BUILDER
+            .comment("The pump treats a big pool of one fluid, or a work card selecting one waterlogged block and nothing else, as an endless source:",
+                    "it makes that fluid every operation without emptying anything. Fluids in the ironpedestals:pump_finite tag never count.")
+            .define("upgrade_pump_infinite_sources", true);
+    public static final ModConfigSpec.IntValue PUMP_INFINITE_SIZE = BUILDER
+            .comment("Connected source blocks of one fluid a pool needs to count as endless (upgrade_pump_infinite_sources)")
+            .defineInRange("upgrade_pump_infinite_source_size", 1000, 1, 100000);
+    public static final ModConfigSpec.IntValue PUMP_INFINITE_BUCKETS = BUILDER
+            .comment("Buckets per operation a plain (tier 0, stone) pump takes from an endless source; tiers 1-6 set theirs in [upgrade_tiers]")
+            .defineInRange("upgrade_pump_infinite_buckets", 1, 1, Integer.MAX_VALUE);
     public static final ModConfigSpec.IntValue DRAIN_BLOCKS = BUILDER
             .comment("Fluid blocks the drain places per operation (before block capacity modifiers)")
             .defineInRange("upgrade_drain_base_blocks_placed", 4, 0, Integer.MAX_VALUE);
@@ -224,16 +234,16 @@ public class Config {
 
     // ---- Upgrade tiers: index = tier (0 = a plain upgrade: no ticks taken off, the upgrade's own base rates; see
     // UpgradeTier). Values: ticks taken off pedestal_ticksToTransfer between operations; transfer rates per operation
-    // (items, mB, FE, levels). ----
+    // (items, mB, FE, levels); buckets the pump takes from an endless source per operation. ----
 
     public static final List<UpgradeTierValues> UPGRADE_TIERS = List.of(
             UpgradeTierValues.base(),
-            UpgradeTierValues.define(1, "copper", 5, 8, 8000, 10000, 5),
-            UpgradeTierValues.define(2, "iron", 10, 16, 16000, 20000, 10),
-            UpgradeTierValues.define(3, "gold", 20, 32, 32000, 50000, 15),
-            UpgradeTierValues.define(4, "diamond", 30, 64, 64000, 100000, 20),
-            UpgradeTierValues.define(5, "netherite", 40, 128, 128000, 500000, 30),
-            UpgradeTierValues.define(6, "netherstar", 40, 256, 256000, 1000000, 50));
+            UpgradeTierValues.define(1, "copper", 5, 8, 8000, 10000, 5, 2),
+            UpgradeTierValues.define(2, "iron", 10, 16, 16000, 20000, 10, 4),
+            UpgradeTierValues.define(3, "gold", 20, 32, 32000, 50000, 15, 8),
+            UpgradeTierValues.define(4, "diamond", 30, 64, 64000, 100000, 20, 16),
+            UpgradeTierValues.define(5, "netherite", 40, 128, 128000, 500000, 30, 32),
+            UpgradeTierValues.define(6, "netherstar", 40, 256, 256000, 1000000, 50, 64));
 
     static {
         BUILDER.pop();
@@ -336,15 +346,15 @@ public class Config {
     // One upgrade tier's numbers. Tier 0's rates are 0, meaning "the upgrade's own base rate" (ItemUpgradeBase#getRate).
     // Experience is in levels.
     public record UpgradeTierValues(IntSupplier ticksReduced, IntSupplier itemRate, IntSupplier fluidRate,
-                                    IntSupplier energyRate, IntSupplier xpRate)
+                                    IntSupplier energyRate, IntSupplier xpRate, IntSupplier pumpInfiniteBuckets)
     {
         static UpgradeTierValues base()
         {
-            return new UpgradeTierValues(() -> 0, () -> 0, () -> 0, () -> 0, () -> 0);
+            return new UpgradeTierValues(() -> 0, () -> 0, () -> 0, () -> 0, () -> 0, PUMP_INFINITE_BUCKETS::getAsInt);
         }
 
         // [upgrade_tiers.tier_<n>_<name>]
-        static UpgradeTierValues define(int tier, String name, int ticksReduced, int itemRate, int fluidRate, int energyRate, int xpRate)
+        static UpgradeTierValues define(int tier, String name, int ticksReduced, int itemRate, int fluidRate, int energyRate, int xpRate, int pumpBuckets)
         {
             String label = " [upgrade tier " + tier + ": " + name + "]";
             BUILDER.push("tier_" + tier + "_" + name);
@@ -358,8 +368,10 @@ public class Config {
                     .defineInRange("energy_transfer_rate", energyRate, 1, Integer.MAX_VALUE);
             ModConfigSpec.IntValue xp = BUILDER.comment("Experience moved per operation, in levels (counted from level 0)" + label)
                     .defineInRange("xp_transfer_rate", xpRate, 1, Integer.MAX_VALUE);
+            ModConfigSpec.IntValue buckets = BUILDER.comment("Buckets the pump takes from an endless source per operation (upgrade_pump_infinite_sources)" + label)
+                    .defineInRange("pump_infinite_buckets", pumpBuckets, 1, Integer.MAX_VALUE);
             BUILDER.pop();
-            return new UpgradeTierValues(speed::getAsInt, items::getAsInt, fluids::getAsInt, energy::getAsInt, xp::getAsInt);
+            return new UpgradeTierValues(speed::getAsInt, items::getAsInt, fluids::getAsInt, energy::getAsInt, xp::getAsInt, buckets::getAsInt);
         }
     }
 

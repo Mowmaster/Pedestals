@@ -3,7 +3,6 @@ package com.mowmaster.ironpedestals.Recipes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.mowmaster.ironpedestals.Items.Upgrades.ItemUpgradeBase;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeTier;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -15,7 +14,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
-// An upgrade crafted up one tier, like the pedestals: 8 of the tier's material around an upgrade of the tier before
+// An upgrade (or upgrade base) crafted up one tier, like the pedestals: 8 of the tier's material around an upgrade of the tier before
 // it, in a crafting table -> the same upgrade (mode, specials, everything kept) one tier higher. One recipe per tier,
 // for every upgrade at once (recipe/upgrade_tiers/):
 //   {"type": "ironpedestals:upgrade_tier", "material": "#c:ingots/copper", "tier": 1}
@@ -64,7 +63,7 @@ public class UpgradeTierRecipe extends CustomRecipe
             ItemStack stack = input.getItem(slot);
             if (slot == CENTRE)
             {
-                if (!(stack.getItem() instanceof ItemUpgradeBase) || UpgradeTier.of(stack).tier() != tier - 1) return false;
+                if (!UpgradeTier.canHaveTier(stack) || UpgradeTier.of(stack).tier() != tier - 1) return false;
             }
             else if (!material.test(stack))
             {

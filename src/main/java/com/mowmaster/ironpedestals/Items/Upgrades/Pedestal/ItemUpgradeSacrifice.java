@@ -19,6 +19,8 @@ import com.mowmaster.ironpedestals.IronPedestalReferences;
 import com.mowmaster.ironpedestals.Recipes.AnvilCost;
 import com.mowmaster.ironpedestals.Recipes.AnvilOverlevelRecipe;
 import com.mowmaster.ironpedestals.Recipes.PedestalRecipes;
+import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
+import com.mowmaster.ironpedestals.Menus.PedestalPart;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.ChatFormatting;
@@ -138,6 +140,15 @@ public class ItemUpgradeSacrifice extends ItemUpgradeBase
         {
             return potion ? 1 : (int) Math.min(Integer.MAX_VALUE, (long) base * multiplier);
         }
+    }
+
+    // Enchantment type stands on a chiseled bookshelf; the mob type isn't made yet
+    @Override
+    public void findProblems(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade, Consumer<UpgradeProblem> problems)
+    {
+        super.findProblems(level, pedestal, upgrade, problems);
+        if (isMobMode(upgrade)) problems.accept(UpgradeProblem.of(PedestalPart.UPGRADE, "sacrifice_mob_mode"));
+        else if (!level.getBlockState(pedestal.getPosBelow()).is(Blocks.CHISELED_BOOKSHELF)) problems.accept(UpgradeProblem.of(PedestalPart.UPGRADE, "needs_chiseled_bookshelf"));
     }
 
     @Override
