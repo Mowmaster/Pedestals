@@ -8,6 +8,7 @@ import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeTier;
 import com.mowmaster.ironpedestals.Recipes.PedestalRecipes;
 import com.mowmaster.ironpedestals.Recipes.UpgradeSmithingRecipe;
 import com.mowmaster.ironpedestals.Recipes.UpgradeCraftingRecipe;
+import com.mowmaster.ironpedestals.ironpedestals;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -105,7 +106,9 @@ public class IronPedestalsJeiPlugin implements IModPlugin
 
     // Recipes/UpgradeCraftingRecipe makes the upgrade at the base's tier, so JEI gets one display recipe per tier:
     // the base (or upgrade) at that tier plus the other ingredients -> the upgrade at that tier. Drawn as a shaped
-    // recipe (JEI's factory only builds shaped ones): the ingredients in a row, three to a line.
+    // recipe (JEI's factory only builds shaped ones): the ingredients in a row, three to a line. JEI wants every line
+    // of a pattern the same width, so a short last line is padded with spaces (empty slots): 4 ingredients are
+    // "ABC" + "D  ". A recipe JEI still refuses is skipped and logged, so it can't hide all the others.
     private static List<RecipeHolder<CraftingRecipe>> upgradeCraftingRecipes(IVanillaRecipeFactory factory)
     {
         List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
@@ -117,25 +120,34 @@ public class IronPedestalsJeiPlugin implements IModPlugin
             {
                 UpgradeTier upgradeTier = UpgradeTier.byTier(tier);
                 ItemStack result = upgradeTier.applyTo(crafting.result().create());
-                IJeiShapedRecipeBuilder builder = factory.createShapedRecipeBuilder(CraftingBookCategory.MISC, display(result));
-                StringBuilder row = new StringBuilder();
-                for (int index = 0; index < ingredients.size(); index++)
-                {
-                    char key = (char) ('A' + index);
-                    Ingredient ingredient = ingredients.get(index);
-                    Item tiered = tieredItem(ingredient);
-                    if (tiered != null) builder.define(key, ingredient, display(upgradeTier.applyTo(new ItemStack(tiered))));
-                    else builder.define(key, ingredient);
-                    row.append(key);
-                    if (row.length() == 3 || index == ingredients.size() - 1)
-                    {
-                        builder.pattern(row.toString());
-                        row.setLength(0);
-                    }
-                }
                 Identifier id = Identifier.fromNamespaceAndPath(IronPedestalReferences.MODID,
                         "/upgrade_crafting/" + holder.id().identifier().getPath() + "/" + tier);
-                recipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), builder.build()));
+                try
+                {
+                    IJeiShapedRecipeBuilder builder = factory.createShapedRecipeBuilder(CraftingBookCategory.MISC, display(result));
+                    int width = Math.min(3, ingredients.size());
+                    StringBuilder row = new StringBuilder();
+                    for (int index = 0; index < ingredients.size(); index++)
+                    {
+                        char key = (char) ('A' + index);
+                        Ingredient ingredient = ingredients.get(index);
+                        Item tiered = tieredItem(ingredient);
+                        if (tiered != null) builder.define(key, ingredient, display(upgradeTier.applyTo(new ItemStack(tiered))));
+                        else builder.define(key, ingredient);
+                        row.append(key);
+                        if (row.length() == width || index == ingredients.size() - 1)
+                        {
+                            // " ".repeat(n): n spaces (String.repeat, Java 11)
+                            builder.pattern(row + " ".repeat(width - row.length()));
+                            row.setLength(0);
+                        }
+                    }
+                    recipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), builder.build()));
+                }
+                catch (RuntimeException e)
+                {
+                    ironpedestals.LOGGER.warn("JEI: couldn't show upgrade crafting recipe {}", id, e);
+                }
             }
         }
         return recipes;
