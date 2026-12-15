@@ -33,11 +33,13 @@ public class BlockRegistry
             BLOCK_PEDESTAL_IRON, BLOCK_PEDESTAL_GOLD, BLOCK_PEDESTAL_DIAMOND, BLOCK_PEDESTAL_NETHERITE, BLOCK_PEDESTAL_NETHERSTAR);
 
     // lightLevel replaces 1.20's getLightEmission override: full light while glowstone is in it.
+    // Breaks like dirt (hardness 0.5), by hand or with anything: no mineable tag and no requiresCorrectToolForDrops,
+    // so no tool is needed for the drop. Blast resistance 6 (stone's), so a creeper doesn't scatter a full pedestal.
     // The item is a PedestalBlockItem (the tier's numbers in its tooltip).
     private static DeferredBlock<BasePedestalBlock> registerPedestal(PedestalTier tier)
     {
         DeferredBlock<BasePedestalBlock> block = BCBLOCKS.registerBlock(tier.id(),
-                properties -> new BasePedestalBlock(properties.strength(2.0f).sound(SoundType.STONE).noOcclusion()
+                properties -> new BasePedestalBlock(properties.strength(0.5f, 6.0f).sound(SoundType.STONE).noOcclusion()
                         .lightLevel(state -> state.getValue(BasePedestalBlock.LIT) ? 15 : 0), tier));
         ItemRegistry.PEDESTAL_ITEMS.registerItem(tier.id(), properties -> new PedestalBlockItem(block.get(), properties.useBlockDescriptionPrefix()));
         return block;

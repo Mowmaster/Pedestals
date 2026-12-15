@@ -89,7 +89,13 @@ public final class PedestalWorkAreas
     {
         ClientLevel level = event.getLevel();
         Set<Shown> shown = SHOWN.get(level.dimension());
-        if (shown == null || shown.isEmpty()) return;
+        // The render state is kept from frame to frame, render data included: with nothing shown, hand it an empty
+        // list, or the last boxes would stay on screen after the last toggle is switched off
+        if (shown == null || shown.isEmpty())
+        {
+            event.getRenderState().setRenderData(BOXES, List.of());
+            return;
+        }
         // A broken pedestal loses its outlines (only checked while its chunk is loaded)
         shown.removeIf(entry -> level.isLoaded(entry.pedestal()) && !(level.getBlockEntity(entry.pedestal()) instanceof BasePedestalBlockEntity));
         List<Box> boxes = new ArrayList<>();

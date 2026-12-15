@@ -98,7 +98,13 @@ public final class PedestalOutlines
     {
         ClientLevel level = event.getLevel();
         Map<BlockPos, Shown> shown = SHOWN.get(level.dimension());
-        if (shown == null || shown.isEmpty()) return;
+        // The render state is kept from frame to frame, render data included: with nothing shown, hand it an empty
+        // list, or the last outlines would stay on screen after the last toggle is switched off
+        if (shown == null || shown.isEmpty())
+        {
+            event.getRenderState().setRenderData(OUTLINES, List.of());
+            return;
+        }
         // Broken pedestals and removed links lose their outline (removeIf: removes every entry the test is true for)
         shown.entrySet().removeIf(entry -> !stillLinked(level, entry.getKey(), entry.getValue()));
         List<Outline> outlines = new ArrayList<>();
