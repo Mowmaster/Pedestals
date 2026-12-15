@@ -83,7 +83,7 @@ A simpler Version of pedestals including a lot of the feature requests I have be
 [[dependencies.${mod_id}]]
 modId="mowlib"
 type="required"
-versionRange="[0.0.7,1.0.0)"
+versionRange="[0.0.9,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 
