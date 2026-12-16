@@ -65,6 +65,7 @@ public final class PedestalBeams
     }
     // Everything one frame draws, and the time that slides the chevrons
     private record Frame(List<Beam> beams, float time) {}
+    private static final Frame EMPTY = new Frame(List.of(), 0);
 
     // ---- Step 1: what to draw ----
 
@@ -73,6 +74,10 @@ public final class PedestalBeams
     {
         LocalPlayer player = Minecraft.getInstance().player;
         ClientLevel level = event.getLevel();
+        // The render state is kept from frame to frame, render data included: whenever there's nothing to draw, an
+        // empty frame replaces the last one, or its beams would stay on screen (after switching away from the tool,
+        // or breaking the linked pedestals)
+        event.getRenderState().setRenderData(BEAMS, EMPTY);
         if (player == null) return;
         InteractionHand toolHand = toolHand(player);
         if (toolHand == null) return;
@@ -85,13 +90,19 @@ public final class PedestalBeams
             if (pedestal.getBlockPos().distToCenterSqr(player.position()) > RANGE * RANGE) continue;
             int color = (ALPHA << 24) | (pedestal.getTint(0) & 0xFFFFFF);
             Vec3 from = top(level, pedestal.getBlockPos());
-            for (BlockPos link : pedestal.getLinks()) beams.add(new Beam(from, top(level, link), color));
+            for (BlockPos link : pedestal.getLinks())
+            {
+                // The receiver was broken (the link's removal may not have reached this client yet)
+                if (level.isLoaded(link) && !(level.getBlockEntity(link) instanceof BasePedestalBlockEntity)) continue;
+                beams.add(new Beam(from, top(level, link), color));
+            }
         }
 
         // The tool's saved pedestal to the tool, at about where it is held
         ItemStack tool = player.getItemInHand(toolHand);
         BlockPos saved = LinkingToolItem.getSelected(tool);
-        if (saved != null)
+        // (not once the saved pedestal is broken)
+        if (saved != null && !(level.isLoaded(saved) && !(level.getBlockEntity(saved) instanceof BasePedestalBlockEntity)))
         {
             Vec3 hand = handPosition(player, toolHand, partialTick);
             Vec3 pedestalEnd = top(level, saved);
@@ -161,7 +172,7 @@ public final class PedestalBeams
     public static void submit(SubmitCustomGeometryEvent event)
     {
         Frame frame = event.getLevelRenderState().getRenderData(BEAMS);
-        if (frame == null) return;
+        if (frame == null || frame.beams().isEmpty()) return;
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
         PoseStack poseStack = event.getPoseStack();
         // The lambda is called later in the frame with the pose and a buffer to write vertices into

@@ -97,9 +97,23 @@ public class IronPedestalsJeiPlugin implements IModPlugin
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration)
     {
-        registration.addCraftingStation(MaterialGeneratorCategory.TYPE.get(), ItemRegistry.PEDESTAL_UPGRADE_COBBLEGEN.get());
-        registration.addCraftingStation(EntityFilterCategory.TYPE.get(), ItemRegistry.PEDESTAL_UPGRADE_ATTACKER.get(), ItemRegistry.PEDESTAL_UPGRADE_FAN.get());
+        // Every tier: with the tier registered as a subtype, the plain item would only be the tier 0 upgrade
+        registration.addCraftingStation(MaterialGeneratorCategory.TYPE.get(), allTiers(ItemRegistry.PEDESTAL_UPGRADE_COBBLEGEN.get()));
+        registration.addCraftingStation(EntityFilterCategory.TYPE.get(), allTiers(ItemRegistry.PEDESTAL_UPGRADE_ATTACKER.get(), ItemRegistry.PEDESTAL_UPGRADE_FAN.get()));
         registration.addCraftingStation(UpgradeTierCategory.TYPE, Items.CRAFTING_TABLE);
+    }
+
+    // Each item at every upgrade tier (0 to UpgradeTier.MAX). Item... is a varargs parameter: any number of items,
+    // seen inside the method as an array; toArray(ItemStack[]::new) makes the array addCraftingStation's
+    // ItemStack... takes.
+    private static ItemStack[] allTiers(Item... items)
+    {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (Item item : items)
+        {
+            for (int tier = 0; tier <= UpgradeTier.MAX; tier++) stacks.add(UpgradeTier.byTier(tier).applyTo(new ItemStack(item)));
+        }
+        return stacks.toArray(ItemStack[]::new);
     }
 
     // ---- Upgrades crafted from a base ----
