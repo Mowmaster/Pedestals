@@ -3,7 +3,12 @@
   "enchantments": "minecraft:sweeping_edge",
   "ingredients": [
     {
-      "ingredient": "minecraft:nether_star",
+      "ingredient": "minecraft:diamond_sword",
+      "count": 1,
+      "levels": "4-20"
+    },
+    {
+      "ingredient": "minecraft:diamond_block",
       "count": 1
     },
     {
@@ -12,16 +17,28 @@
         "items": "minecraft:potion",
         "components": {
           "minecraft:potion_contents": {
-            "potion": "minecraft:strong_harming"
+            "potion": "minecraft:oozing"
           }
         }
       },
-      "count": 1
+      "count": 1,
+      "levels": "11"
+    },
+    {
+      "ingredient": "minecraft:netherite_sword",
+      "count": 1,
+      "levels": "21"
+    },
+    {
+      "ingredient": "minecraft:armadillo_scute",
+      "count": 1,
+      "levels": "21-30"
+    },
+    {
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "31"
     }
   ],
-  "fluid": {
-    "ingredient": "minecraft:lava",
-    "amount": 1000
-  },
   "experience_levels": 5
 }

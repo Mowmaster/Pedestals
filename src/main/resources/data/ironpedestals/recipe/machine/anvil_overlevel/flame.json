@@ -3,8 +3,22 @@
   "enchantments": "minecraft:flame",
   "ingredients": [
     {
-      "ingredient": "minecraft:nether_star",
+      "ingredient": "minecraft:bow",
       "count": 1
+    },
+    {
+      "ingredient": "minecraft:diamond_block",
+      "count": 1,
+      "levels": "2-20"
+    },
+    {
+      "ingredient": "minecraft:blaze_rod",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:netherite_ingot",
+      "count": 1,
+      "levels": "21"
     },
     {
       "ingredient": {
@@ -12,16 +26,23 @@
         "items": "minecraft:potion",
         "components": {
           "minecraft:potion_contents": {
-            "potion": "minecraft:strong_harming"
+            "potion": "minecraft:strong_strength"
           }
         }
       },
-      "count": 1
+      "count": 1,
+      "levels": "21"
+    },
+    {
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "31"
     }
   ],
   "fluid": {
     "ingredient": "minecraft:lava",
     "amount": 1000
   },
+  "fluid_levels": "11",
   "experience_levels": 5
 }

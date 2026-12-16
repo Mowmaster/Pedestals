@@ -638,9 +638,9 @@ public class ItemUpgradeAnvil extends ItemUpgradeBase
                 int found = takeItems(sources, ingredient.ingredient(), needed, potion);
                 if (found < needed) missing.add(Missing.item(display, needed - found));
             }
-            if (cost.fluid().isPresent())
+            if (cost.fluidAt(charge.level()).isPresent())
             {
-                SizedFluidIngredient fluid = cost.fluid().get();
+                SizedFluidIngredient fluid = cost.fluidAt(charge.level()).get();
                 int needed = fluid.amount() * charge.times();
                 int found = takeFluid(sources, fluid, needed);
                 if (found < needed) missing.add(Missing.fluid(fluid, needed - found, fluidSupplier(sources, fluid)));

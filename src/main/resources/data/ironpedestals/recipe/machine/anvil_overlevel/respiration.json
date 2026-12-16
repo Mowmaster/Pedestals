@@ -3,8 +3,9 @@
   "enchantments": "minecraft:respiration",
   "ingredients": [
     {
-      "ingredient": "minecraft:nether_star",
-      "count": 1
+      "ingredient": "minecraft:diamond_helmet",
+      "count": 1,
+      "levels": "4-10"
     },
     {
       "ingredient": {
@@ -12,16 +13,46 @@
         "items": "minecraft:potion",
         "components": {
           "minecraft:potion_contents": {
-            "potion": "minecraft:strong_harming"
+            "potion": "minecraft:water_breathing"
           }
         }
       },
-      "count": 1
+      "count": 1,
+      "levels": "4-5"
+    },
+    {
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:components",
+        "items": "minecraft:potion",
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "minecraft:long_water_breathing"
+          }
+        }
+      },
+      "count": 1,
+      "levels": "6"
+    },
+    {
+      "ingredient": "minecraft:nautilus_shell",
+      "count": 1,
+      "levels": "6"
+    },
+    {
+      "ingredient": "minecraft:netherite_helmet",
+      "count": 1,
+      "levels": "11"
+    },
+    {
+      "ingredient": "minecraft:sponge",
+      "count": 1,
+      "levels": "11"
+    },
+    {
+      "ingredient": "minecraft:conduit",
+      "count": 1,
+      "levels": "21"
     }
   ],
-  "fluid": {
-    "ingredient": "minecraft:lava",
-    "amount": 1000
-  },
   "experience_levels": 5
 }

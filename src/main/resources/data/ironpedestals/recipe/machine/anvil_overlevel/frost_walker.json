@@ -3,25 +3,29 @@
   "enchantments": "minecraft:frost_walker",
   "ingredients": [
     {
-      "ingredient": "minecraft:nether_star",
+      "ingredient": "minecraft:diamond_boots",
+      "count": 1,
+      "levels": "3-5"
+    },
+    {
+      "ingredient": "minecraft:blue_ice",
       "count": 1
     },
     {
-      "ingredient": {
-        "neoforge:ingredient_type": "neoforge:components",
-        "items": "minecraft:potion",
-        "components": {
-          "minecraft:potion_contents": {
-            "potion": "minecraft:strong_harming"
-          }
-        }
-      },
-      "count": 1
+      "ingredient": "minecraft:netherite_boots",
+      "count": 1,
+      "levels": "6"
+    },
+    {
+      "ingredient": "minecraft:powder_snow_bucket",
+      "count": 1,
+      "levels": "6"
+    },
+    {
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "11"
     }
   ],
-  "fluid": {
-    "ingredient": "minecraft:lava",
-    "amount": 1000
-  },
   "experience_levels": 5
 }

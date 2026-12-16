@@ -345,10 +345,8 @@ public class ItemUpgradeSacrifice extends ItemUpgradeBase
             boolean potion = display.has(DataComponents.POTION_CONTENTS);
             inputs.add(new Input(display.copyWithCount(1), ingredient.ingredient(), null, potion ? 1 : ingredient.count() * times, potion));
         }
-        if (cost.fluid().isPresent())
-        {
-            inputs.add(new Input(packet(TransportTypes.FLUIDS.get()), null, cost.fluid().get(), cost.fluid().get().amount() * times, false));
-        }
+        cost.fluidAt(enchantmentLevel).ifPresent(fluid ->
+                inputs.add(new Input(packet(TransportTypes.FLUIDS.get()), null, fluid, fluid.amount() * times, false)));
         if (cost.energy() > 0) inputs.add(new Input(packet(TransportTypes.ENERGY.get()), null, null, cost.energy() * times, false));
         return inputs;
     }

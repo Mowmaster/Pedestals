@@ -3,8 +3,9 @@
   "enchantments": "minecraft:projectile_protection",
   "ingredients": [
     {
-      "ingredient": "minecraft:nether_star",
-      "count": 1
+      "ingredient": "minecraft:diamond_chestplate",
+      "count": 1,
+      "levels": "5-10"
     },
     {
       "ingredient": {
@@ -12,16 +13,22 @@
         "items": "minecraft:potion",
         "components": {
           "minecraft:potion_contents": {
-            "potion": "minecraft:strong_harming"
+            "potion": "minecraft:wind_charged"
           }
         }
       },
       "count": 1
+    },
+    {
+      "ingredient": "minecraft:netherite_chestplate",
+      "count": 1,
+      "levels": "11"
+    },
+    {
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "11"
     }
   ],
-  "fluid": {
-    "ingredient": "minecraft:lava",
-    "amount": 1000
-  },
   "experience_levels": 5
 }

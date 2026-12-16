@@ -3,25 +3,14 @@
   "enchantments": "minecraft:silk_touch",
   "ingredients": [
     {
-      "ingredient": "minecraft:nether_star",
+      "ingredient": "minecraft:diamond_pickaxe",
       "count": 1
     },
     {
-      "ingredient": {
-        "neoforge:ingredient_type": "neoforge:components",
-        "items": "minecraft:potion",
-        "components": {
-          "minecraft:potion_contents": {
-            "potion": "minecraft:strong_harming"
-          }
-        }
-      },
-      "count": 1
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "11"
     }
   ],
-  "fluid": {
-    "ingredient": "minecraft:lava",
-    "amount": 1000
-  },
   "experience_levels": 5
 }

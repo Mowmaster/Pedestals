@@ -3,8 +3,22 @@
   "enchantments": "minecraft:smite",
   "ingredients": [
     {
-      "ingredient": "minecraft:nether_star",
-      "count": 1
+      "ingredient": "minecraft:diamond_sword",
+      "count": 1,
+      "levels": "6-20"
+    },
+    {
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:components",
+        "items": "minecraft:potion",
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "minecraft:harming"
+          }
+        }
+      },
+      "count": 1,
+      "levels": "6-10"
     },
     {
       "ingredient": {
@@ -16,12 +30,24 @@
           }
         }
       },
-      "count": 1
+      "count": 1,
+      "levels": "11"
+    },
+    {
+      "ingredient": "minecraft:netherite_sword",
+      "count": 1,
+      "levels": "21"
+    },
+    {
+      "ingredient": "minecraft:wither_skeleton_skull",
+      "count": 1,
+      "levels": "21"
+    },
+    {
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "31"
     }
   ],
-  "fluid": {
-    "ingredient": "minecraft:lava",
-    "amount": 1000
-  },
   "experience_levels": 5
 }

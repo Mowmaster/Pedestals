@@ -17,15 +17,18 @@ import java.util.Optional;
 // next to the recipe's own:
 //   "ingredients": [{"ingredient": "minecraft:netherite_ingot", "count": 1, "levels": "5-10"},
 //                   {"ingredient": "minecraft:nether_star", "levels": "11"}],
-//   "fluid": {"ingredient": "minecraft:lava", "amount": 1000}, "energy": 0, "experience_levels": 5
+//   "fluid": {"ingredient": "minecraft:lava", "amount": 1000}, "fluid_levels": "11", "energy": 0, "experience_levels": 5
 // The items, fluid and energy come from the anvil's input ironpedestals, the experience from the anvil pedestal.
 // "levels" (optional) says at which enchantment levels an ingredient is needed: "5-10" (5 to 10), "11" or 11
-// (11 and above). Without it the ingredient is always needed. All the fields are optional.
-public record AnvilCost(List<AnvilIngredient> ingredients, Optional<SizedFluidIngredient> fluid, int energy, int experienceLevels)
+// (11 and above). Without it the ingredient is always needed. "fluid_levels" does the same for the fluid. All the
+// fields are optional.
+public record AnvilCost(List<AnvilIngredient> ingredients, Optional<SizedFluidIngredient> fluid, Optional<LevelRange> fluidLevels,
+                        int energy, int experienceLevels)
 {
     public static final MapCodec<AnvilCost> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             AnvilIngredient.CODEC.listOf().optionalFieldOf("ingredients", List.of()).forGetter(AnvilCost::ingredients),
             SizedFluidIngredient.CODEC.optionalFieldOf("fluid").forGetter(AnvilCost::fluid),
+            LevelRange.CODEC.optionalFieldOf("fluid_levels").forGetter(AnvilCost::fluidLevels),
             Codec.INT.optionalFieldOf("energy", 0).forGetter(AnvilCost::energy),
             Codec.INT.optionalFieldOf("experience_levels", 0).forGetter(AnvilCost::experienceLevels))
             .apply(instance, AnvilCost::new));
@@ -33,6 +36,7 @@ public record AnvilCost(List<AnvilIngredient> ingredients, Optional<SizedFluidIn
     public static final StreamCodec<RegistryFriendlyByteBuf, AnvilCost> STREAM_CODEC = StreamCodec.composite(
             AnvilIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), AnvilCost::ingredients,
             ByteBufCodecs.optional(SizedFluidIngredient.STREAM_CODEC), AnvilCost::fluid,
+            ByteBufCodecs.optional(LevelRange.STREAM_CODEC), AnvilCost::fluidLevels,
             ByteBufCodecs.VAR_INT, AnvilCost::energy,
             ByteBufCodecs.VAR_INT, AnvilCost::experienceLevels,
             AnvilCost::new);
@@ -46,6 +50,13 @@ public record AnvilCost(List<AnvilIngredient> ingredients, Optional<SizedFluidIn
     public List<AnvilIngredient> ingredientsAt(int level)
     {
         return ingredients.stream().filter(ingredient -> ingredient.levels().isEmpty() || ingredient.levels().get().contains(level)).toList();
+    }
+
+    // The fluid needed when the enchantment ends up at this level (none outside "fluid_levels").
+    // Optional.filter: keeps the value only if the test passes, otherwise gives an empty Optional.
+    public Optional<SizedFluidIngredient> fluidAt(int level)
+    {
+        return fluid.filter(present -> fluidLevels.isEmpty() || fluidLevels.get().contains(level));
     }
 
     public record AnvilIngredient(Ingredient ingredient, int count, Optional<LevelRange> levels)
