@@ -17,7 +17,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 
 // What the XP anvil charges for taking an enchantment past its normal maximum level. The cost (see AnvilCost) is
-// multiplied by how far past the maximum the result is (Sharpness X is 5 past V: five times the cost); ingredients
+// multiplied by how far past the maximum the result is (Sharpness X is 5 past V: five times the cost), except ingredients that
+// don't stack (tools, armor, potions), which are always 1; ingredients
 // with "levels" are only needed when the result's level is in that range.
 //   {"type": "ironpedestals:anvil_overlevel", "enchantments": "minecraft:sharpness",
 //    "ingredients": [{"ingredient": "minecraft:netherite_ingot", "levels": "5-10"}, {"ingredient": "minecraft:nether_star", "levels": "11-20"}],

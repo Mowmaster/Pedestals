@@ -28,6 +28,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -251,6 +253,18 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
             graphics.blit(RenderPipelines.GUI_TEXTURED, type.icon(pedestal().getDiffuserMode()), x + 1, y + 1, 0, 0, 16, 16, 16, 16);
             if (!pedestal().hasAugment(type)) SlotGrid.fill(graphics, x, y, PAPER_FADE);
         }
+        // The sound switch under them: a Pigstep disc, faded while the sounds are off
+        int soundsX = leftPos + PedestalMenu.SOUNDS_X;
+        int soundsY = topPos + PedestalMenu.SOUNDS_Y;
+        graphics.item(new ItemStack(Items.MUSIC_DISC_PIGSTEP), soundsX, soundsY);
+        if (!pedestal().hasSounds()) SlotGrid.fill(graphics, soundsX - 1, soundsY - 1, PAPER_FADE);
+    }
+
+    private boolean overSounds(double mouseX, double mouseY)
+    {
+        int x = leftPos + PedestalMenu.SOUNDS_X - 1;
+        int y = topPos + PedestalMenu.SOUNDS_Y - 1;
+        return mouseX >= x && mouseX < x + SlotGrid.SLOT && mouseY >= y && mouseY < y + SlotGrid.SLOT;
     }
 
     // A button's frame's left edge (one pixel left of where an item in it would go)
@@ -424,6 +438,11 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
             }
             graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
         }
+        else if (overSounds(mouseX, mouseY))
+        {
+            graphics.setTooltipForNextFrame(font, List.of(Component.translatable(MODID + ".screen.sounds"),
+                    Component.translatable(MODID + (pedestal().hasSounds() ? ".screen.augment_on" : ".screen.augment_off"))), Optional.empty(), mouseX, mouseY);
+        }
         else if (hoveredSlot instanceof PedestalSlots.Part part && !part.hasItem() && menu.getCarried().isEmpty())
         {
             // ironpedestals.screen.slot.<part>: what goes in it. An empty work card or filter slot after the first row
@@ -567,6 +586,11 @@ public class PedestalScreen extends AbstractContainerScreen<PedestalMenu>
             {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, PedestalMenu.CYCLE_DIFFUSER);
             }
+            return true;
+        }
+        if (overSounds(event.x(), event.y()))
+        {
+            if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, PedestalMenu.TOGGLE_SOUNDS);
             return true;
         }
         // Since 26.3 mouse buttons use SDL's numbers, so compare with InputConstants rather than 0

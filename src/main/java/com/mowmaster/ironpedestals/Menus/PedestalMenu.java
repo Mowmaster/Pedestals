@@ -47,12 +47,15 @@ public class PedestalMenu extends AbstractContainerMenu
     public static final int ROW_HEIGHT = 18;
     public static final int ROW_LABEL_X = 84;
     public static final int AUGMENTS_X = 116;
+    // The sound switch (a music disc), under the last augment button
+    public static final int SOUNDS_X = AUGMENTS_X + 36;
+    public static final int SOUNDS_Y = PARTS_Y + ROW_HEIGHT;
     // Each row's work area toggle (a small box the screen draws, see PedestalWorkAreas)
     public static final int AREA_TOGGLE_X = 100;
     // With one upgrade row; inventoryY() and height() add the extra rows
-    private static final int INVENTORY_Y = 112;
+    private static final int INVENTORY_Y = 118;
     public static final int WIDTH = 176;
-    private static final int HEIGHT = 194;
+    private static final int HEIGHT = 200;
     private static final int PARTS = PedestalPart.values().length;
 
     private final BasePedestalBlockEntity pedestal;
@@ -167,6 +170,8 @@ public class PedestalMenu extends AbstractContainerMenu
     // 0-2 switch that augment (AugmentType order) on or off, CYCLE_DIFFUSER picks the particle & render augment's
     // next mode. This runs on the server, which checks the id.
     public static final int CYCLE_DIFFUSER = 10;
+    // Switches the pedestal's sounds on or off
+    public static final int TOGGLE_SOUNDS = 11;
     // FLUID_TANK + n: the cursor's bucket / tank used on fluid tank n (fill it or empty it)
     public static final int FLUID_TANK = 100;
 
@@ -182,6 +187,11 @@ public class PedestalMenu extends AbstractContainerMenu
         if (id == CYCLE_DIFFUSER)
         {
             pedestal.cycleDiffuserMode();
+            return true;
+        }
+        if (id == TOGGLE_SOUNDS)
+        {
+            pedestal.toggleSounds();
             return true;
         }
         if (id >= FLUID_TANK && id < FLUID_TANK + 64) return useFluidContainer(player, id - FLUID_TANK);

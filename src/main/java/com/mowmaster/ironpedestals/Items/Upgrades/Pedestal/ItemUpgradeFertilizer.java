@@ -2,6 +2,7 @@ package com.mowmaster.ironpedestals.Items.Upgrades.Pedestal;
 
 import com.mowmaster.mowlib.workcard.WorkCardType;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
+import com.mowmaster.ironpedestals.Blocks.Pedestal.PedestalSounds;
 import com.mowmaster.ironpedestals.Config;
 import com.mowmaster.ironpedestals.Items.Upgrades.ItemUpgradeBase;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeModifiers;
@@ -70,6 +71,7 @@ public class ItemUpgradeFertilizer extends ItemUpgradeBase
                 if (BoneMealItem.growCrop(item.copyWithCount(1), level, target))
                 {
                     pedestal.removeItem(ItemResource.of(item), 1, false);
+                    PedestalSounds.beforeLevelEvent(level, target); // the clients make this one's sound
                     level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, target, 15);
                     worked = true;
                 }

@@ -74,7 +74,7 @@ import java.util.function.Consumer;
 //    with the book's enchantments, the first raised to the next level, goes into this pedestal (the book stays);
 //  - if not, the book itself is burned into a sacrifice at its own level, and the inputs' amounts reset (all of
 //    them, or only that input with upgrade_sacrifice_reset_all_inputs = false).
-// A potion is always one (a pedestal slot holds a single potion, so its amount never doubles). Fluid and energy come
+// Things that don't stack (tools, armor, potions) are always one, and never double. Fluid and energy come
 // from input ironpedestals holding a storage packet of that type. The recipe's experience isn't charged.
 //
 // Mob type: not made yet; the upgrade does nothing in this mode.
@@ -133,12 +133,12 @@ public class ItemUpgradeSacrifice extends ItemUpgradeBase
     // ---- Working ----
 
     // One input: an item ingredient, a fluid or energy, and how much of it the recipe asks for (before multipliers)
-    private record Input(ItemStack display, @Nullable Ingredient item, @Nullable SizedFluidIngredient fluid, int base, boolean potion)
+    private record Input(ItemStack display, @Nullable Ingredient item, @Nullable SizedFluidIngredient fluid, int base, boolean single)
     {
-        // What it needs with this multiplier; potions don't stack, so one is always the most a pedestal can give
+        // What it needs with this multiplier; things that don't stack always need just one
         int needed(int multiplier)
         {
-            return potion ? 1 : (int) Math.min(Integer.MAX_VALUE, (long) base * multiplier);
+            return single ? 1 : (int) Math.min(Integer.MAX_VALUE, (long) base * multiplier);
         }
     }
 
@@ -342,8 +342,8 @@ public class ItemUpgradeSacrifice extends ItemUpgradeBase
         {
             ItemStack display = ingredient.ingredient().display().resolveForFirstStack(SlotDisplayContext.fromLevel(level));
             if (display.isEmpty()) display = new ItemStack(Items.BARRIER);
-            boolean potion = display.has(DataComponents.POTION_CONTENTS);
-            inputs.add(new Input(display.copyWithCount(1), ingredient.ingredient(), null, potion ? 1 : ingredient.count() * times, potion));
+            boolean single = ItemUpgradeAnvil.isSingle(display);
+            inputs.add(new Input(display.copyWithCount(1), ingredient.ingredient(), null, single ? 1 : ingredient.count() * times, single));
         }
         cost.fluidAt(enchantmentLevel).ifPresent(fluid ->
                 inputs.add(new Input(packet(TransportTypes.FLUIDS.get()), null, fluid, fluid.amount() * times, false)));

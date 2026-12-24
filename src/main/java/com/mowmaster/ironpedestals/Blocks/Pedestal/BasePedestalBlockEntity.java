@@ -116,6 +116,8 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
     private final EnumSet<AugmentType> augments = EnumSet.noneOf(AugmentType.class);
     // The particle & render augment's mode (what it hides, see AugmentType#hidesParticles...)
     private int diffuserMode;
+    // The menu's sound switch: on by default (see PedestalSounds)
+    private boolean sounds = true;
     // With the round robin augment: the link to try first next time
     private int roundRobinNext;
 
@@ -1239,7 +1241,12 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         for (int row = 0; row < rows.size(); row++)
         {
             ItemStack upgrade = rows.get(row).upgrade;
-            if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade) runInRow(row, () -> pedestalUpgrade.tick(serverLevel, this, upgrade));
+            if (upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade)
+            {
+                // The loop variable changes, and a lambda can only use variables that don't, so it gets a copy
+                int working = row;
+                PedestalSounds.run(sounds, () -> runInRow(working, () -> pedestalUpgrade.tick(serverLevel, this, upgrade)));
+            }
         }
 
         if (links.isEmpty()) return;
@@ -1306,6 +1313,18 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
     public void cycleDiffuserMode()
     {
         diffuserMode = (diffuserMode + 1) % AugmentType.DIFFUSER_MODES;
+        update();
+    }
+
+    // Whether this pedestal's upgrades make sounds (the menu's disc button; PedestalSounds does the muting)
+    public boolean hasSounds()
+    {
+        return sounds;
+    }
+
+    public void toggleSounds()
+    {
+        sounds = !sounds;
         update();
     }
 
@@ -1404,6 +1423,7 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         }
         augments.forEach(type -> output.putBoolean("augment_" + type.key(), true));
         if (diffuserMode > 0) output.putInt("diffuser_mode", diffuserMode);
+        if (!sounds) output.putBoolean("sounds_off", true);
         if (roundRobinNext > 0) output.putInt("round_robin_next", roundRobinNext);
         tints.save(output);
     }
@@ -1444,6 +1464,7 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
             if (input.getBooleanOr(key, false) || input.read(key, CompoundTag.CODEC).isPresent()) augments.add(type);
         }
         diffuserMode = Math.clamp(input.getIntOr("diffuser_mode", 0), 0, AugmentType.DIFFUSER_MODES - 1);
+        sounds = !input.getBooleanOr("sounds_off", false);
         roundRobinNext = input.getIntOr("round_robin_next", 0);
         ValueInput storageInput = input.childOrEmpty("storage");
         storages.forEach((type, storage) -> storage.deserialize(storageFor(storageInput, type)));

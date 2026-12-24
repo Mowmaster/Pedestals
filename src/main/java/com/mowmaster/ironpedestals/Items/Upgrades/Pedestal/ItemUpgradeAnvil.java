@@ -632,10 +632,11 @@ public class ItemUpgradeAnvil extends ItemUpgradeBase
             for (AnvilCost.AnvilIngredient ingredient : cost.ingredientsAt(charge.level()))
             {
                 ItemStack display = ingredient.ingredient().display().resolveForFirstStack(SlotDisplayContext.fromLevel(level));
-                // Potions don't stack, so one is always enough: no recipe count, multiplier or extra-pedestal factor
-                boolean potion = isPotion(display);
-                int needed = potion ? 1 : ingredient.count() * charge.times();
-                int found = takeItems(sources, ingredient.ingredient(), needed, potion);
+                // Things that don't stack (tools, armor, potions): one is always enough, no recipe count, multiplier or
+                // extra-pedestal factor
+                boolean single = isSingle(display);
+                int needed = single ? 1 : ingredient.count() * charge.times();
+                int found = takeItems(sources, ingredient.ingredient(), needed, single);
                 if (found < needed) missing.add(Missing.item(display, needed - found));
             }
             if (cost.fluidAt(charge.level()).isPresent())
@@ -786,7 +787,7 @@ public class ItemUpgradeAnvil extends ItemUpgradeBase
         return takeItems(sources, test, amount, false);
     }
 
-    // ignoreFactor: take exactly amount, even from the 10th input pedestal on (potions)
+    // ignoreFactor: take exactly amount, even from the 10th input pedestal on (things that don't stack)
     private static int takeItems(List<Source> sources, Predicate<ItemStack> test, int amount, boolean ignoreFactor)
     {
         int found = 0;
@@ -841,7 +842,7 @@ public class ItemUpgradeAnvil extends ItemUpgradeBase
 
     // Something a plan couldn't find: what to show and how much is needed (before any extra-pedestal factor).
     // perPedestal: whether it comes from an input pedestal (so it's shown over one); experience comes from the anvil.
-    // scales: whether the amount goes up on the 10th input pedestal on (potions don't: one is always enough).
+    // scales: whether the amount goes up on the 10th input pedestal on (things that don't stack don't: one is always enough).
     // at: a fixed place to show it (the input pedestal that's short of a stored type, or whose input can't be used);
     //     null = over the next empty input pedestal, or circling the anvil
     // detail: extra text after the amount (a fluid's name, a potion's effects)
@@ -851,8 +852,7 @@ public class ItemUpgradeAnvil extends ItemUpgradeBase
         {
             // An ingredient with nothing to show (an empty tag) shows a barrier
             if (display.isEmpty()) return new Missing(new ItemStack(Items.BARRIER), amount, Unit.ITEMS, true, true, null, null);
-            boolean potion = isPotion(display);
-            return new Missing(display.copyWithCount(1), potion ? 1 : amount, Unit.ITEMS, true, !potion, MowLibTextUtils.potionEffects(display), null);
+            return new Missing(display.copyWithCount(1), amount, Unit.ITEMS, true, !isSingle(display), MowLibTextUtils.potionEffects(display), null);
         }
 
         // Shown as a fluid packet, since an input pedestal needs one to give fluid
@@ -972,9 +972,11 @@ public class ItemUpgradeAnvil extends ItemUpgradeBase
 
     // ---- Small helpers ----
 
-    private static boolean isPotion(ItemStack stack)
+    // An ingredient that only ever needs one: it doesn't stack, so more would each need a slot or pedestal of their own.
+    // Potions always count, even if another mod makes them stack.
+    static boolean isSingle(ItemStack stack)
     {
-        return stack.has(DataComponents.POTION_CONTENTS);
+        return stack.getMaxStackSize() == 1 || stack.has(DataComponents.POTION_CONTENTS);
     }
 
     // How many of a material the input pedestal at this index (0 = first) uses up per one needed:

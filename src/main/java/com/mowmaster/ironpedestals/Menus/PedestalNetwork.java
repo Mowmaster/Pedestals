@@ -12,7 +12,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = IronPedestalReferences.MODID)
 public class PedestalNetwork
 {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event)
@@ -20,5 +20,7 @@ public class PedestalNetwork
         PayloadRegistrar registrar = event.registrar(VERSION);
         // Client -> server
         registrar.playToServer(PedestalLinkPayload.TYPE, PedestalLinkPayload.STREAM_CODEC, PedestalLinkPayload::handle);
+        // Server -> client
+        registrar.playToClient(QuietBlockPayload.TYPE, QuietBlockPayload.STREAM_CODEC, QuietBlockPayload::handle);
     }
 }
