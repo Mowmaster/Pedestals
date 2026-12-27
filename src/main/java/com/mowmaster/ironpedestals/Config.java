@@ -255,7 +255,7 @@ public class Config {
     public static final ModConfigSpec.IntValue MAX_WORK = BUILDER
             .comment("Most blocks (or items on the ground) the fertilizer, harvester and magnet upgrades work on per operation at super speed.",
                     "Bigger areas take turns: the next operation goes on where this one stopped. Lower it if big farms slow the server down.")
-            .defineInRange("max_work_per_operation", 256, 1, Integer.MAX_VALUE);
+            .defineInRange("max_work_per_operation", 1024, 1, Integer.MAX_VALUE);
     public static final ModConfigSpec.IntValue RESCAN_TICKS = BUILDER
             .comment("At super speed, the fertilizer and harvester remember which positions hold something they work on, and look over the whole area again once in this many ticks.",
                     "Newly planted crops are noticed within this time")
