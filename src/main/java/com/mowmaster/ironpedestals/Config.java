@@ -247,6 +247,32 @@ public class Config {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Server performance: how hard upgrades that work on many blocks at once may work").push("performance");
+    }
+
+    // ---- Performance (UpgradeWork) ----
+
+    public static final ModConfigSpec.IntValue MAX_WORK = BUILDER
+            .comment("Most blocks (or items on the ground) the fertilizer, harvester and magnet upgrades work on per operation at super speed.",
+                    "Bigger areas take turns: the next operation goes on where this one stopped. Lower it if big farms slow the server down.")
+            .defineInRange("max_work_per_operation", 128, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue RESCAN_TICKS = BUILDER
+            .comment("At super speed, the fertilizer and harvester remember which positions hold something they work on, and look over the whole area again once in this many ticks.",
+                    "Newly planted crops are noticed within this time")
+            .defineInRange("rescan_ticks", 20, 1, 1200);
+    public static final ModConfigSpec.IntValue IDLE_TICKS = BUILDER
+            .comment("Fertilizers, harvesters and magnets that find nothing to do check less and less often, down to once in this many ticks (0: never slow down)")
+            .defineInRange("idle_ticks", 10, 0, 1200);
+    public static final ModConfigSpec.BooleanValue WORK_PARTICLES = BUILDER
+            .comment("Pedestals show coloured dust where their upgrades work (only sent to players within 32 blocks of it)")
+            .define("work_particles", true);
+    public static final ModConfigSpec.BooleanValue HARVESTER_COLLECTS = BUILDER
+            .comment("The harvester puts what it harvests straight into its own pedestal; only what doesn't fit drops on the ground.",
+                    "false: everything drops on the ground, for a magnet or hopper to pick up")
+            .define("harvester_collects_drops", true);
+
+    static {
+        BUILDER.pop();
     }
 
     static final ModConfigSpec SPEC = BUILDER.build();
@@ -403,6 +429,12 @@ public class Config {
                     BUILDER.comment("Experience cost multiplier [" + name + "]").defineInRange(prefix + "xp_multiplier", 1.0D, 0.0D, Integer.MAX_VALUE),
                     BUILDER.comment("Add a cost for how far the work is from the pedestal [" + name + "]").define(prefix + "selected_allowed", false),
                     BUILDER.comment("Cost per block of distance [" + name + "]").defineInRange(prefix + "selected_multiplier", 1.0D, 0.0D, Integer.MAX_VALUE));
+        }
+
+        // Costs nothing at any distance (so upgrades can skip checking for every block)
+        public boolean isFree()
+        {
+            return energy.getAsInt() <= 0 && experience.getAsInt() <= 0;
         }
 
         public int energyCost(int distance)

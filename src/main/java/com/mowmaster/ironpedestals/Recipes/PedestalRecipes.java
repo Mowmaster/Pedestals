@@ -39,6 +39,9 @@ public class PedestalRecipes
     // Upgrade smithing template unlocking a special modifier
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<UpgradeTierRecipe>> UPGRADE_TIER_SERIALIZER =
             SERIALIZERS.register("upgrade_tier", () -> new RecipeSerializer<>(UpgradeTierRecipe.MAP_CODEC, UpgradeTierRecipe.STREAM_CODEC));
+    // Pedestal tier upgrades joined into one Pedestal Upgrade
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PedestalUpgradeRecipe>> PEDESTAL_UPGRADE_SERIALIZER =
+            SERIALIZERS.register("pedestal_upgrade", () -> new RecipeSerializer<>(PedestalUpgradeRecipe.MAP_CODEC, PedestalUpgradeRecipe.STREAM_CODEC));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<UpgradeSmithingRecipe>> UPGRADE_SMITHING_SERIALIZER =
             SERIALIZERS.register("upgrade_smithing", () -> new RecipeSerializer<>(UpgradeSmithingRecipe.MAP_CODEC, UpgradeSmithingRecipe.STREAM_CODEC));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<EntityFilterRecipe>> ENTITY_FILTER_SERIALIZER =

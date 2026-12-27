@@ -4,6 +4,8 @@ import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeTier;
 import com.mowmaster.mowlib.registry.MowLibItems;
 import com.mowmaster.ironpedestals.Blocks.BlockRegistry;
 import com.mowmaster.ironpedestals.Items.ItemRegistry;
+import com.mowmaster.ironpedestals.Items.PedestalUpgrades.PedestalUpgradeItem;
+import com.mowmaster.ironpedestals.Items.PedestalUpgrades.TierSpan;
 import com.mowmaster.ironpedestals.IronPedestalReferences;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -41,6 +43,9 @@ public class CreativeTabRegistry
                 output.accept(ItemRegistry.SACRIFICE.get());
                 output.accept(ItemRegistry.SMITHING_TEMPLATE_UPGRADE.get());
                 BlockRegistry.PEDESTALS.forEach(pedestal -> output.accept(pedestal.get()));
+                ItemRegistry.PEDESTAL_TIER_UPGRADES.forEach(upgrade -> output.accept(upgrade.get()));
+                // The combined ones that start from a plain pedestal (any other run of tiers can be crafted too)
+                for (int tier = 2; tier <= TierSpan.MAX; tier++) output.accept(PedestalUpgradeItem.combined(new TierSpan(0, tier)));
 
             }).build());
 

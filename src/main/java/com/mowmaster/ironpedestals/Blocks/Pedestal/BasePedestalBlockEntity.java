@@ -21,6 +21,7 @@ import com.mowmaster.mowlib.workcard.IWorkCard;
 import com.mowmaster.mowlib.workcard.IWorkCardHolder;
 import com.mowmaster.mowlib.workcard.WorkCardType;
 import com.mowmaster.ironpedestals.Blocks.libBlockEntityRegistry;
+import com.mowmaster.ironpedestals.Blocks.BlockRegistry;
 import com.mowmaster.ironpedestals.Config;
 import com.mowmaster.ironpedestals.Items.Augments.AugmentType;
 import com.mowmaster.ironpedestals.Items.PedestalDataComponents;
@@ -32,6 +33,7 @@ import com.mowmaster.ironpedestals.Transport.PedestalTransportRules;
 import com.mowmaster.ironpedestals.api.upgrade.IPedestalUpgrade;
 import com.mowmaster.ironpedestals.api.upgrade.UpgradeProblem;
 import com.mowmaster.ironpedestals.Menus.PedestalPart;
+import com.mowmaster.ironpedestals.Menus.WorkParticlesPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,7 +41,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -47,6 +48,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -62,6 +64,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
@@ -157,6 +161,20 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
     public Config.TierValues getTierValues()
     {
         return getTier().config();
+    }
+
+    // Turns this pedestal into another tier, keeping everything in it (Items/PedestalUpgrades). Each tier is its own
+    // block, but they share this block entity type, and BasePedestalBlock#shouldChangedStateKeepBlockEntity tells
+    // Minecraft to keep the block entity, so contents, links, upgrades and colour simply stay.
+    // withPropertiesOf: the new block's state with the old one's facing, light, filter band and water.
+    public void changeTier(PedestalTier tier)
+    {
+        if (!(level instanceof ServerLevel)) return;
+        level.setBlock(worldPosition, BlockRegistry.PEDESTALS.get(tier.tier()).get().withPropertiesOf(getBlockState()), Block.UPDATE_ALL);
+        resizeStorages(true);
+        resizeRows(true);
+        for (UpgradeRow row : rows) row.workPositions = null; // the range is the new tier's
+        update();
     }
 
     // ---- Where it points ----
@@ -332,6 +350,24 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
     public ItemStack removeItem(int maxAmount)
     {
         return StorageInteractions.extractStack(getItemStorage(), maxAmount);
+    }
+
+    // Puts as much of each stack in as fits, all in one go (one transaction, so one save and one client update).
+    // The stacks shrink by what went in; what's left in them didn't fit (or the filter doesn't allow it).
+    public void insertStacks(List<ItemStack> stacks)
+    {
+        int[] inserted = new int[stacks.size()];
+        // try-with-resources: the transaction is always closed, and is undone if anything throws before commit
+        try (Transaction transaction = Transaction.openRoot())
+        {
+            for (int index = 0; index < inserted.length; index++)
+            {
+                ItemStack stack = stacks.get(index);
+                if (!stack.isEmpty()) inserted[index] = ResourceHandlerUtil.insertStacking(getItemStorage(), ItemResource.of(stack), stack.getCount(), transaction);
+            }
+            transaction.commit();
+        }
+        for (int index = 0; index < inserted.length; index++) stacks.get(index).shrink(inserted[index]);
     }
 
     // Takes up to amount of this exact item (any slots); returns how many were taken
@@ -899,6 +935,12 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         return row.workPositions;
     }
 
+    // The active row's place in its work (see UpgradeWork)
+    public UpgradeWork getWork()
+    {
+        return row().work;
+    }
+
     // IWorkCardHolder: with require_sized_area on, an area card's box may be no bigger than the active row's
     // upgrade's area size
     @Override
@@ -1058,10 +1100,56 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
 
     // ---- Particles (1.20 sent its own particle packets; vanilla's dust particle takes any colour) ----
 
+    // They're collected and sent together every few ticks (sendParticles), and only when a player is near enough to see
+    // them: a packet per block was a real cost on busy servers.
+
+    private static final int PARTICLE_TICKS = 5;
+    private static final int MAX_PARTICLE_SPOTS = 64;
+    private static final double PARTICLE_RANGE = 32;
+    private final List<WorkParticlesPayload.Spot> particleSpots = new ArrayList<>();
+    // How many were asked for since the last packet (more than are kept, on a big farm)
+    private int particlesAsked;
+    // Whether anyone could see this pedestal's particles, checked each time they're sent
+    private boolean particlesWatched;
+
     public void spawnParticles(ServerLevel serverLevel, double x, double y, double z, int rgb)
     {
-        if (!canSpawnParticles()) return;
-        serverLevel.sendParticles(new DustParticleOptions(rgb, 1.0F), x, y, z, 4, 0.1, 0.1, 0.1, 0);
+        if (!particlesWatched || !canSpawnParticles()) return;
+        particlesAsked++;
+        if (particleSpots.size() < MAX_PARTICLE_SPOTS)
+        {
+            particleSpots.add(new WorkParticlesPayload.Spot(new Vec3(x, y, z), rgb));
+            return;
+        }
+        // Full: take the place of a random one, less often the more there are, so the puffs stay spread over the whole
+        // area instead of only its first blocks ("reservoir sampling")
+        int slot = serverLevel.getRandom().nextInt(particlesAsked);
+        if (slot < MAX_PARTICLE_SPOTS) particleSpots.set(slot, new WorkParticlesPayload.Spot(new Vec3(x, y, z), rgb));
+    }
+
+    // One packet per nearby player with the puffs that player can see
+    private void sendParticles(ServerLevel serverLevel)
+    {
+        double reach = getTierValues().workRange().getAsInt() * 2.0 + PARTICLE_RANGE; // * 2: an area's corners are further off
+        boolean watched = false;
+        if (Config.WORK_PARTICLES.getAsBoolean())
+        {
+            for (ServerPlayer player : serverLevel.players())
+            {
+                if (player.distanceToSqr(Vec3.atCenterOf(worldPosition)) > reach * reach) continue;
+                watched = true;
+                if (particleSpots.isEmpty()) break;
+                List<WorkParticlesPayload.Spot> near = new ArrayList<>();
+                for (WorkParticlesPayload.Spot spot : particleSpots)
+                {
+                    if (player.distanceToSqr(spot.pos()) <= PARTICLE_RANGE * PARTICLE_RANGE) near.add(spot);
+                }
+                if (!near.isEmpty()) PacketDistributor.sendToPlayer(player, new WorkParticlesPayload(near));
+            }
+        }
+        particlesWatched = watched;
+        particleSpots.clear();
+        particlesAsked = 0;
     }
 
     public void spawnParticles(ServerLevel serverLevel, BlockPos pos, int rgb)
@@ -1217,13 +1305,20 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
 
     // ---- Ticking (server only, called every tick by the block's ticker) ----
 
+    // true once every so many ticks. Each pedestal has its own turn (from its position), so pedestals with the same speed
+    // don't all work in the same tick. floorMod: a remainder that's never negative (the hash can be).
+    public boolean isTurn(int ticks)
+    {
+        return level != null && Math.floorMod(level.getGameTime() + worldPosition.hashCode(), ticks) == 0;
+    }
+
     public void serverTick()
     {
         if (!(level instanceof ServerLevel serverLevel)) return;
 
         // Once a second: item stacks, fluid tanks and upgrade rows follow the tier's config, so config changes apply
         // on the fly
-        if (serverLevel.getGameTime() % 20 == 0)
+        if (isTurn(20))
         {
             resizeStorages(true);
             resizeRows(true);
@@ -1231,7 +1326,7 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
         }
 
         // Every half second at most: send clients the fluid / energy / experience changes (onStorageChanged)
-        if (clientUpdatePending && serverLevel.getGameTime() % 10 == 0)
+        if (clientUpdatePending && isTurn(10))
         {
             clientUpdatePending = false;
             update();
@@ -1248,6 +1343,8 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
                 PedestalSounds.run(sounds, () -> runInRow(working, () -> pedestalUpgrade.tick(serverLevel, this, upgrade)));
             }
         }
+
+        if (isTurn(PARTICLE_TICKS)) sendParticles(serverLevel);
 
         if (links.isEmpty()) return;
         if (++transferTicks < getTransferTicks()) return;

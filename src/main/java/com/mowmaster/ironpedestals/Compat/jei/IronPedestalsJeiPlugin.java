@@ -4,6 +4,8 @@ import com.mowmaster.ironpedestals.ClientSide.ClientRecipes;
 import com.mowmaster.ironpedestals.IronPedestalReferences;
 import com.mowmaster.ironpedestals.Items.ItemRegistry;
 import com.mowmaster.ironpedestals.Items.PedestalDataComponents;
+import com.mowmaster.ironpedestals.Items.PedestalUpgrades.PedestalUpgradeItem;
+import com.mowmaster.ironpedestals.Items.PedestalUpgrades.TierSpan;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeTier;
 import com.mowmaster.ironpedestals.Recipes.PedestalRecipes;
 import com.mowmaster.ironpedestals.Recipes.UpgradeSmithingRecipe;
@@ -63,6 +65,8 @@ public class IronPedestalsJeiPlugin implements IModPlugin
     {
         for (DeferredItem<? extends Item> upgrade : ItemRegistry.UPGRADES)
             registration.registerFromDataComponentTypes(upgrade.get(), PedestalDataComponents.UPGRADE_TIER.get());
+        // A combined Pedestal Upgrade per run of tiers
+        registration.registerFromDataComponentTypes(ItemRegistry.PEDESTAL_UPGRADE.get(), PedestalDataComponents.TIER_SPAN.get());
     }
 
     @Override
@@ -89,6 +93,7 @@ public class IronPedestalsJeiPlugin implements IModPlugin
         // Tier-ups on their own page (UpgradeTierCategory), so an upgrade's crafting page only shows how it's made
         registration.addRecipes(UpgradeTierCategory.TYPE, UpgradeTierCategory.recipes());
         registration.addRecipes(RecipeTypes.CRAFTING, upgradeCraftingRecipes(registration.getVanillaRecipeFactory()));
+        registration.addRecipes(RecipeTypes.CRAFTING, pedestalUpgradeRecipes(registration.getVanillaRecipeFactory()));
         // MowLib's Dual Handed recipes (the Linking Tool's): from the synced registry, not the RecipeMap
         registration.addRecipes(DualHandedCategory.TYPE, DualHandedCategory.recipes());
     }
@@ -162,6 +167,35 @@ public class IronPedestalsJeiPlugin implements IModPlugin
                 {
                     ironpedestals.LOGGER.warn("JEI: couldn't show upgrade crafting recipe {}", id, e);
                 }
+            }
+        }
+        return recipes;
+    }
+
+    // ---- Combined Pedestal Upgrades ----
+
+    // Recipes/PedestalUpgradeRecipe joins any run of tier upgrades: one display per run (copper + iron, copper + iron +
+    // gold, iron + gold...), its single upgrades in a row, three to a line
+    private static List<RecipeHolder<CraftingRecipe>> pedestalUpgradeRecipes(IVanillaRecipeFactory factory)
+    {
+        List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
+        for (int from = 0; from < TierSpan.MAX; from++)
+        {
+            for (int to = from + 2; to <= TierSpan.MAX; to++)
+            {
+                IJeiShapedRecipeBuilder builder = factory.createShapedRecipeBuilder(CraftingBookCategory.MISC, display(PedestalUpgradeItem.combined(new TierSpan(from, to))));
+                StringBuilder keys = new StringBuilder();
+                for (int tier = from + 1; tier <= to; tier++)
+                {
+                    char key = (char) ('A' + keys.length());
+                    builder.define(key, Ingredient.of(ItemRegistry.PEDESTAL_TIER_UPGRADES.get(tier).get()));
+                    keys.append(key);
+                }
+                int width = Math.min(3, keys.length());
+                while (keys.length() % width != 0) keys.append(' '); // every line as wide (JEI insists)
+                for (int start = 0; start < keys.length(); start += width) builder.pattern(keys.substring(start, start + width));
+                Identifier id = Identifier.fromNamespaceAndPath(IronPedestalReferences.MODID, "/pedestal_upgrade/" + from + "_" + to);
+                recipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), builder.build()));
             }
         }
         return recipes;

@@ -9,7 +9,15 @@
     "ironpedestals:block_pedestal_gold",
     "ironpedestals:block_pedestal_diamond",
     "ironpedestals:block_pedestal_netherite",
-    "ironpedestals:block_pedestal_netherstar"
+    "ironpedestals:block_pedestal_netherstar",
+    "ironpedestals:pedestal_tier_upgrade",
+    "ironpedestals:pedestal_tier_upgrade_copper",
+    "ironpedestals:pedestal_tier_upgrade_iron",
+    "ironpedestals:pedestal_tier_upgrade_gold",
+    "ironpedestals:pedestal_tier_upgrade_diamond",
+    "ironpedestals:pedestal_tier_upgrade_netherite",
+    "ironpedestals:pedestal_tier_upgrade_netherstar",
+    "ironpedestals:pedestal_upgrade"
   ],
   "order": 1,
   "plate": {
@@ -123,6 +131,28 @@
     {
       "type": "idle",
       "ticks": 140
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.tiers.3"
+      },
+      "ticks": 170
+    },
+    {
+      "type": "idle",
+      "ticks": 170
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.ironpedestals.pedestal.tiers.4"
+      },
+      "ticks": 170
+    },
+    {
+      "type": "idle",
+      "ticks": 170
     }
   ]
 }

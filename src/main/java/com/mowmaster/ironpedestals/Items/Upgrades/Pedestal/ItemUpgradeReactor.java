@@ -84,7 +84,7 @@ public class ItemUpgradeReactor extends ItemUpgradeBase
     @Override
     public void tick(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {
-        if (pedestal.isPowered() || level.getGameTime() % 20 != 0) return;
+        if (!pedestal.isTurn(20) || pedestal.isPowered()) return;
         upgradeAction(level, pedestal, upgrade);
     }
 
@@ -132,7 +132,7 @@ public class ItemUpgradeReactor extends ItemUpgradeBase
         data.putInt(BURN_LEFT, left - burning);
         pedestal.upgradeDataChanged();
         // Refreshed every 4 seconds like a beacon; the effects last 20 seconds
-        if (level.getGameTime() % 80 == 0) applyEffects(level, pedestal, data.getIntOr(TIER, 1));
+        if (pedestal.isTurn(80)) applyEffects(level, pedestal, data.getIntOr(TIER, 1));
     }
 
     private static void applyEffects(ServerLevel level, BasePedestalBlockEntity pedestal, int tier)

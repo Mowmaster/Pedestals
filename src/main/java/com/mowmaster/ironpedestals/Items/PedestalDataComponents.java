@@ -3,6 +3,7 @@ package com.mowmaster.ironpedestals.Items;
 import com.mojang.serialization.Codec;
 import com.mowmaster.mowlib.MowLibReferences;
 import com.mowmaster.mowlib.util.MowLibOwner;
+import com.mowmaster.ironpedestals.Items.PedestalUpgrades.TierSpan;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeMode;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeModifiers;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeTier;
@@ -31,6 +32,10 @@ public class PedestalDataComponents
     // On a linking tool: the saved pedestal stays for many links (sneak + right-click); absent = used up by one link
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> LINK_STICKY =
             COMPONENTS.registerComponentType("link_sticky", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+
+    // On a combined Pedestal Upgrade: which tier it starts from and which it ends at
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<TierSpan>> TIER_SPAN =
+            COMPONENTS.registerComponentType("tier_span", builder -> builder.persistent(TierSpan.CODEC).networkSynchronized(TierSpan.STREAM_CODEC));
 
     // ---- Upgrades ----
 

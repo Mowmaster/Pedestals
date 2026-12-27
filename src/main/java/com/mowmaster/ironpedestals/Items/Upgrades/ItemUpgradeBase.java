@@ -72,8 +72,8 @@ public abstract class ItemUpgradeBase extends Item implements IPedestalUpgrade
     @Override
     public void tick(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {
-        if (pedestal.isPowered()) return;
-        if (level.getGameTime() % getOperationTicks(upgrade) != 0) return;
+        // The turn first: the redstone check reads all six neighbours
+        if (!pedestal.isTurn(getOperationTicks(upgrade)) || pedestal.isPowered()) return;
         upgradeAction(level, pedestal, upgrade);
         if (pedestal.hasAugment(AugmentType.COLLIDE))
         {
@@ -311,6 +311,13 @@ public abstract class ItemUpgradeBase extends Item implements IPedestalUpgrade
         if (energy > 0 && !pedestal.removeFuel(energy, 0, true)) pedestal.reportProblem(PedestalPart.UPGRADE, "no_energy");
         if (experience > 0 && !pedestal.removeFuel(0, experience, true)) pedestal.reportProblem(PedestalPart.UPGRADE, "no_experience");
         return false;
+    }
+
+    // Whether operations cost nothing (the default for most), so there's no need to check for every block
+    protected boolean isFuelFree()
+    {
+        Config.FuelCost cost = getFuelCost();
+        return cost == null || cost.isFree();
     }
 
     // Blocks between two positions, rounded (1.20's getDistanceBetweenPoints)

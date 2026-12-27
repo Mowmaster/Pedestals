@@ -4,6 +4,7 @@ import com.mowmaster.mowlib.transport.TransportType;
 import com.mowmaster.mowlib.transport.TransportTypes;
 import com.mowmaster.mowlib.workcard.WorkCardType;
 import com.mowmaster.ironpedestals.Blocks.Pedestal.BasePedestalBlockEntity;
+import com.mowmaster.ironpedestals.Blocks.Pedestal.UpgradeWork;
 import com.mowmaster.ironpedestals.Config;
 import com.mowmaster.ironpedestals.Items.Upgrades.ItemUpgradeBase;
 import com.mowmaster.ironpedestals.Items.Upgrades.UpgradeModifiers;
@@ -19,7 +20,7 @@ import java.util.Optional;
 
 // Pulls things lying in the work card's area into the pedestal, for every enabled transport type: items, xp orbs and
 // bottles o' enchanting, fluid and energy out of items (buckets, batteries), and whatever add-on types absorb.
-// One entity per operation, or all of them with the super speed modifier.
+// One entity per operation, or all of them (up to performance.max_work_per_operation) with the super speed modifier.
 public class ItemUpgradeMagnet extends ItemUpgradeBase
 {
     public ItemUpgradeMagnet(Properties properties)
@@ -48,28 +49,40 @@ public class ItemUpgradeMagnet extends ItemUpgradeBase
     @Override
     protected void upgradeAction(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {
+        // Nothing to pick up lately: look less often (UpgradeWork)
+        UpgradeWork work = pedestal.getWork();
+        if (work.resting()) return;
         Optional<AABB> area = pedestal.getWorkArea();
         if (area.isEmpty()) return;
         boolean superSpeed = hasModifier(upgrade, UpgradeModifiers.SUPER_SPEED);
 
+        // Worked out once, not for every entity
+        List<TransportType<?>> types = getTransportTypes(upgrade);
+        boolean free = isFuelFree();
+        int left = superSpeed ? Config.MAX_WORK.getAsInt() : 1;
+        boolean worked = false;
+
         // Anything that isn't alive: item entities, xp orbs, and add-on types' entities
         for (Entity entity : level.getEntities((Entity) null, area.get(), entity -> entity.isAlive() && !(entity instanceof LivingEntity)))
         {
-            int distance = distance(pedestal.getBlockPos(), entity.blockPosition());
-            if (!useFuel(pedestal, distance, true)) return;
+            if (!entity.isAlive()) continue; // merged into one picked up just now
+            int distance = free ? 0 : distance(pedestal.getBlockPos(), entity.blockPosition());
+            if (!free && !useFuel(pedestal, distance, true)) return;
             boolean taken = false;
-            for (TransportType<?> type : getTransportTypes(upgrade))
+            for (TransportType<?> type : types)
             {
                 if (!entity.isAlive()) break; // a type took all of it
                 taken |= absorb(level, pedestal, upgrade, type, entity);
             }
             if (taken)
             {
-                useFuel(pedestal, distance, false);
+                worked = true;
+                if (!free) useFuel(pedestal, distance, false);
                 pedestal.spawnParticles(level, entity.getX(), entity.getY() + 0.25, entity.getZ(), 0xB4B400);
-                if (!superSpeed) return;
+                if (--left <= 0) break;
             }
         }
+        work.finished(worked, getOperationTicks(upgrade));
     }
 
     private <R extends Resource> boolean absorb(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade,

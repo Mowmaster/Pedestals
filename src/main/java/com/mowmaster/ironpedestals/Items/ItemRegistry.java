@@ -5,6 +5,9 @@ import com.mowmaster.mowlib.MowLibReferences;
 import com.mowmaster.mowlib.registry.MowLibItems;
 import com.mowmaster.mowlib.transport.TransportTypes;
 import com.mowmaster.ironpedestals.Config;
+import com.mowmaster.ironpedestals.Blocks.Pedestal.PedestalTier;
+import com.mowmaster.ironpedestals.Items.PedestalUpgrades.PedestalUpgradeItem;
+import com.mowmaster.ironpedestals.Items.PedestalUpgrades.TierSpan;
 import com.mowmaster.ironpedestals.Items.Storage.StoragePacketItem;
 import com.mowmaster.ironpedestals.Items.Tools.LinkingToolItem;
 import com.mowmaster.ironpedestals.Items.Upgrades.Pedestal.*;
@@ -24,6 +27,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.Arrays;
 import java.util.List;
 
 public class ItemRegistry {
@@ -98,6 +102,14 @@ public class ItemRegistry {
 
     // Made by the sacrifice upgrade, burned by the reactor
     public static final DeferredItem<SacrificeItem> SACRIFICE = PEDESTAL_ITEMS.registerItem("sacrifice", SacrificeItem::new);
+
+    // ---- Pedestal upgrades: right-click a pedestal to turn it into a higher tier ----
+    // One item per pedestal tier (tier 0 only for crafting the next), in tier order, then the combined one
+    public static final List<DeferredItem<PedestalUpgradeItem>> PEDESTAL_TIER_UPGRADES = Arrays.stream(PedestalTier.values())
+            .map(tier -> PEDESTAL_ITEMS.registerItem(tier.id().replace("block_pedestal", "pedestal_tier_upgrade"),
+                    properties -> new PedestalUpgradeItem(properties, tier.tier() == 0 ? null : new TierSpan(tier.tier() - 1, tier.tier())))).toList();
+    public static final DeferredItem<PedestalUpgradeItem> PEDESTAL_UPGRADE = PEDESTAL_ITEMS.registerItem("pedestal_upgrade",
+            properties -> new PedestalUpgradeItem(properties, null));
 
     private static final String TEMPLATE_KEY = "item." + IronPedestalReferences.MODID + ".smithing_template.upgrade.";
 

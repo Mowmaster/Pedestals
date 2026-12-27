@@ -36,6 +36,8 @@ final class UpgradeRow
     final Map<UpgradeProblem, Long> reported = new LinkedHashMap<>();
     // Worked out from the work card when first needed, never saved (see BasePedestalBlockEntity#getWorkPositions)
     @Nullable List<BlockPos> workPositions;
+    // Which positions are worth checking, and where the upgrade is up to (never saved)
+    final UpgradeWork work = new UpgradeWork();
     // The player the upgrade acts as; made again when the upgrade changes (it belongs to the upgrade's owner)
     @Nullable PedestalFakePlayer fakePlayer;
 

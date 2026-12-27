@@ -8,6 +8,7 @@ import com.mowmaster.mowlib.util.CBPixelBox;
 import com.mowmaster.ironpedestals.Blocks.libBlockEntityRegistry;
 import com.mowmaster.ironpedestals.Menus.PedestalMenu;
 import com.mowmaster.ironpedestals.Menus.PedestalPart;
+import com.mowmaster.ironpedestals.Items.PedestalUpgrades.PedestalUpgradeItem;
 import com.mowmaster.ironpedestals.Items.Tools.LinkingToolItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,7 +62,7 @@ import java.util.Map;
 // Controls: right-click opens the menu (items go in and out there, fluids through its tank gauges), whatever is in
 // the main hand; sneak + right-click with empty hands shows everything in chat. Left-click takes an item out (sneak:
 // the whole stack).
-// Except, on right-click: a dye or the Color Palette in the MAIN hand colours it; the linking tool links.
+// Except, on right-click: a pedestal upgrade in either hand turns it into a higher tier; a dye or the Color Palette in the MAIN hand colours it; the linking tool links.
 // In the OFFHAND, applied on right-click: a filter, an upgrade, a work card or a tool goes into the first upgrade row
 // with that slot free (all full: the menu opens instead), a dye colours it, glowstone lights it.
 // In the OFFHAND, applied on left-click (each takes its thing out): the filter tool, the upgrade tool, the tool
@@ -159,6 +160,14 @@ public class BasePedestalBlock extends Block implements IColorableBlock, SimpleW
         return (BlockEntityTicker<T>) (BlockEntityTicker<BasePedestalBlockEntity>) (tickLevel, tickPos, tickState, pedestal) -> pedestal.serverTick();
     }
 
+    // One tier turned into another (a pedestal upgrade): the same pedestal goes on, with everything in it. Without this,
+    // Minecraft drops the contents and makes a new block entity, since the block itself is a different one.
+    @Override
+    protected boolean shouldChangedStateKeepBlockEntity(BlockState oldState)
+    {
+        return oldState.getBlock() instanceof BasePedestalBlock;
+    }
+
     // ---- Placement ----
 
     // Like the end rod: the top points away from the face you clicked, and placing onto the top of another
@@ -209,6 +218,14 @@ public class BasePedestalBlock extends Block implements IColorableBlock, SimpleW
 
         // The linking tool does its own thing (LinkingToolItem#useOn); PASS hands the click on to the item
         if (stack.getItem() instanceof LinkingToolItem) return InteractionResult.PASS;
+
+        // A pedestal upgrade in either hand: this pedestal becomes a higher tier
+        ItemStack tierUpgrade = stack.getItem() instanceof PedestalUpgradeItem ? stack : player.getOffhandItem();
+        if (tierUpgrade.getItem() instanceof PedestalUpgradeItem)
+        {
+            if (level.getBlockEntity(pos) instanceof BasePedestalBlockEntity pedestal) PedestalUpgradeItem.use(tierUpgrade, pedestal, player);
+            return InteractionResult.SUCCESS;
+        }
 
         // A dye, a Custom Dye or MowLib's Color Palette (its selected dye) in the main hand: colour the pedestal.
         // IColorableBlock#dyeColorOf knows all three; tryDyeBlock mixes like leather armour and uses nothing up.

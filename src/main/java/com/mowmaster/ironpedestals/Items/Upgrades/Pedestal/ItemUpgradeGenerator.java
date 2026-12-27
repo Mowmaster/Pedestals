@@ -62,7 +62,7 @@ public class ItemUpgradeGenerator extends ItemUpgradeBase
                 transaction.commit();
             }
             setBurnTime(pedestal, burnLeft - ticks);
-            if (level.getGameTime() % 20 == 0) pedestal.spawnParticles(level, pedestal.getPosAbove(), 0xFF0000);
+            if (pedestal.isTurn(20)) pedestal.spawnParticles(level, pedestal.getPosAbove(), 0xFF0000);
             return;
         }
 

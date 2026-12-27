@@ -3,6 +3,7 @@ package com.mowmaster.ironpedestals;
 import com.mowmaster.ironpedestals.Blocks.libBlockEntityRegistry;
 import com.mowmaster.ironpedestals.ClientSide.BasePedestalBlockEntityRenderer;
 import com.mowmaster.ironpedestals.ClientSide.PedestalScreen;
+import com.mowmaster.ironpedestals.ClientSide.PedestalUpgradeTint;
 import com.mowmaster.ironpedestals.ClientSide.UpgradeTierTint;
 import com.mowmaster.ironpedestals.Menus.PedestalMenus;
 import net.minecraft.resources.Identifier;
@@ -45,5 +46,6 @@ public class IronPedestalsClient {
     public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event)
     {
         event.register(Identifier.fromNamespaceAndPath(IronPedestalReferences.MODID, "upgrade_tier"), UpgradeTierTint.MAP_CODEC);
+        event.register(Identifier.fromNamespaceAndPath(IronPedestalReferences.MODID, "pedestal_upgrade"), PedestalUpgradeTint.MAP_CODEC);
     }
 }

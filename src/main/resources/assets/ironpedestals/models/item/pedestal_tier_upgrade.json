@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ironpedestals:item/pedestal_tier_upgrade_paper",
+    "layer1": "ironpedestals:item/pedestal_upgrade_symbol"
+  }
+}

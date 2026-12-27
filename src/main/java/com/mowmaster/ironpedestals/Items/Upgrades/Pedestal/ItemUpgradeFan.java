@@ -45,7 +45,7 @@ public class ItemUpgradeFan extends ItemUpgradeBase
     @Override
     public void tick(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {
-        if (!pedestal.isPowered() && level.getGameTime() % 2 == 0) upgradeAction(level, pedestal, upgrade);
+        if (pedestal.isTurn(2) && !pedestal.isPowered()) upgradeAction(level, pedestal, upgrade);
     }
 
     @Override
