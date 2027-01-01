@@ -1,0 +1,53 @@
+{
+  "type": "pedestals:anvil_overlevel",
+  "enchantments": "minecraft:lunge",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:diamond_spear",
+      "count": 1,
+      "levels": "4-20"
+    },
+    {
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:components",
+        "items": "minecraft:potion",
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "minecraft:strength"
+          }
+        }
+      },
+      "count": 1,
+      "levels": "4-10"
+    },
+    {
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:components",
+        "items": "minecraft:potion",
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "minecraft:strong_strength"
+          }
+        }
+      },
+      "count": 1,
+      "levels": "11"
+    },
+    {
+      "ingredient": "minecraft:netherite_spear",
+      "count": 1,
+      "levels": "21"
+    },
+    {
+      "ingredient": "minecraft:saddle",
+      "count": 1,
+      "levels": "21"
+    },
+    {
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "31"
+    }
+  ],
+  "experience_levels": 5
+}

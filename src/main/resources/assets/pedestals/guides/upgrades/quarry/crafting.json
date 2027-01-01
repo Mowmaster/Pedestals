@@ -1,0 +1,42 @@
+{
+  "title": {
+    "translate": "guide.pedestals.upgrades.quarry.crafting.title"
+  },
+  "items": [
+    "pedestals:upgrade_pedestal_quarry"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.quarry.crafting.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "pedestals:upgrade_pedestal_base",
+        "minecraft:iron_pickaxe",
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "pedestals:upgrade_pedestal_quarry",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

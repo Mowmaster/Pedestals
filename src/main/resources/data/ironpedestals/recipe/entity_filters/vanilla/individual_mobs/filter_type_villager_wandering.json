@@ -1,5 +1,0 @@
-{
-  "type": "ironpedestals:entity_filter",
-  "input": "minecraft:emerald_ore",
-  "entity": "minecraft:wandering_trader"
-}

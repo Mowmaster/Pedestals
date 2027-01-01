@@ -1,0 +1,158 @@
+{
+  "title": {
+    "translate": "guide.pedestals.pedestal.tiers.title"
+  },
+  "items": [
+    "pedestals:block_pedestal",
+    "pedestals:block_pedestal_copper",
+    "pedestals:block_pedestal_iron",
+    "pedestals:block_pedestal_gold",
+    "pedestals:block_pedestal_diamond",
+    "pedestals:block_pedestal_netherite",
+    "pedestals:block_pedestal_netherstar",
+    "pedestals:pedestal_tier_upgrade",
+    "pedestals:pedestal_tier_upgrade_copper",
+    "pedestals:pedestal_tier_upgrade_iron",
+    "pedestals:pedestal_tier_upgrade_gold",
+    "pedestals:pedestal_tier_upgrade_diamond",
+    "pedestals:pedestal_tier_upgrade_netherite",
+    "pedestals:pedestal_tier_upgrade_netherstar",
+    "pedestals:pedestal_upgrade"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.pedestal.tiers.1"
+      },
+      "ticks": 180
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "pedestals:block_pedestal",
+          "pedestals:block_pedestal_copper",
+          "pedestals:block_pedestal_iron",
+          "pedestals:block_pedestal_gold",
+          "pedestals:block_pedestal_diamond",
+          "pedestals:block_pedestal_netherite"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ]
+      ],
+      "result": [
+        "pedestals:block_pedestal_copper",
+        "pedestals:block_pedestal_iron",
+        "pedestals:block_pedestal_gold",
+        "pedestals:block_pedestal_diamond",
+        "pedestals:block_pedestal_netherite",
+        "pedestals:block_pedestal_netherstar"
+      ],
+      "ticks": 180
+    },
+    {
+      "type": "idle",
+      "ticks": 180
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.pedestal.tiers.2"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "idle",
+      "ticks": 140
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.pedestal.tiers.3"
+      },
+      "ticks": 170
+    },
+    {
+      "type": "idle",
+      "ticks": 170
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.pedestal.tiers.4"
+      },
+      "ticks": 170
+    },
+    {
+      "type": "idle",
+      "ticks": 170
+    }
+  ]
+}

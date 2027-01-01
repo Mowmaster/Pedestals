@@ -1,5 +1,0 @@
-{
-  "type": "ironpedestals:entity_filter",
-  "input": "minecraft:orange_wool",
-  "entity": "minecraft:armor_stand"
-}

@@ -1,0 +1,34 @@
+{
+  "type": "pedestals:anvil_overlevel",
+  "enchantments": "minecraft:thorns",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:diamond_chestplate",
+      "count": 1,
+      "levels": "4-5"
+    },
+    {
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:components",
+        "items": "minecraft:potion",
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "minecraft:infested"
+          }
+        }
+      },
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:netherite_chestplate",
+      "count": 1,
+      "levels": "6"
+    },
+    {
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "6"
+    }
+  ],
+  "experience_levels": 5
+}

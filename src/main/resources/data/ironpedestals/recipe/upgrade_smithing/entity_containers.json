@@ -1,7 +1,0 @@
-{
-  "type": "ironpedestals:upgrade_smithing",
-  "template": "ironpedestals:smithing_template_upgrade",
-  "base": "#ironpedestals:upgrades",
-  "addition": "minecraft:ender_eye",
-  "modifier": "upgradeentitystorage"
-}

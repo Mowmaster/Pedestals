@@ -1,5 +1,0 @@
-{
-  "type": "ironpedestals:entity_filter",
-  "input": "minecraft:amethyst_block",
-  "entity": "minecraft:player"
-}

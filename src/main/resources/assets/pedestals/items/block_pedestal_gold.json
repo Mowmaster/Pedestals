@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "pedestals:block/pedestals/pedestal",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -602051
+      }
+    ]
+  }
+}

@@ -1,7 +1,0 @@
-{
-  "parent": "ironpedestals:block/ironpedestals/base_pedestal_models/pedestal_block",
-  "textures": {
-    "type": "ironpedestals:block/block_crystal_stone",
-    "typepart":"ironpedestals:block/block_crystal_stone"
-  }
-}

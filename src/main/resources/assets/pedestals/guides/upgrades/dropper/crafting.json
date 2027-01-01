@@ -1,0 +1,42 @@
+{
+  "title": {
+    "translate": "guide.pedestals.upgrades.dropper.crafting.title"
+  },
+  "items": [
+    "pedestals:upgrade_pedestal_dropper"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.dropper.crafting.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "pedestals:upgrade_pedestal_base",
+        "minecraft:dropper",
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "pedestals:upgrade_pedestal_dropper",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

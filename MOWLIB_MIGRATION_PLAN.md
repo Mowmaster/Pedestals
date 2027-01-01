@@ -1,6 +1,6 @@
-# IronPedestals changes once MowLib has the TODO additions
+# Pedestals changes once MowLib has the TODO additions
 
-MowLib now has the additions from `mowlib-from-ironpedestals.zip`: merged in MowLib 86506d0, unreleased after 0.0.5,
+MowLib now has the additions from `mowlib-from-pedestals.zip`: merged in MowLib 86506d0, unreleased after 0.0.5,
 and unchanged from the zip apart from 26.1.2 version comments. Nothing below has been done yet. Until it is,
 `PedestalItemStorage` / `PedestalFluidStorage` override MowLib's methods of the same names (same signatures, same
 behaviour), so the mod compiles and works as before.
@@ -65,7 +65,7 @@ behaviour), so the mod compiles and works as before.
   `tool_linkingtool` (keep the `tool_linkingtoolbackwards` alias), or keep a thin subclass if a pedestal-specific
   tooltip is wanted.
 - `PedestalDataComponents`: remove `LINKED_POS` / `LINK_STICKY`. Tools in old worlds carry
-  `ironpedestals:linked_pos` / `ironpedestals:link_sticky`. Losing a saved position is harmless, but an unknown
+  `pedestals:linked_pos` / `pedestals:link_sticky`. Losing a saved position is harmless, but an unknown
   component may fail to load: alias both ids to the `mowlib:` ones (as with the other moved components) or keep
   them registered as deprecated.
 - Any placement code that links with the tool in the offhand: use `LinkingToolItem#linkWith`.
@@ -82,13 +82,13 @@ behaviour), so the mod compiles and works as before.
   (gauges + tooltips + fluid sprite) in place of the local drawing code. Keep the layout constants.
 - Delete `textures/misc/link_beam.png` (MowLib has it).
 
-## 7. Lang (`assets/ironpedestals/lang/en_us.json`)
+## 7. Lang (`assets/pedestals/lang/en_us.json`)
 Remove the keys MowLib now provides:
-- `ironpedestals.tool_link_unsucess`, `_removed`, `_itsself`, `_distance`, `_cleared`, `_success_send`,
+- `pedestals.tool_link_unsucess`, `_removed`, `_itsself`, `_distance`, `_cleared`, `_success_send`,
   `_success_receive`, `_saved_once`, `_saved_sticky`, `_mode_send`, `_mode_receive`
-- `ironpedestals.tool_tip_block_selected`, `_block_selected_sticky`, `_link_send`, `_link_receive`, `_link_howto`
+- `pedestals.tool_tip_block_selected`, `_block_selected_sticky`, `_link_send`, `_link_receive`, `_link_howto`
 
-Keep the `ironpedestals.screen.link*` keys (the menu is still ours). MowLib's strings say "block" rather than
+Keep the `pedestals.screen.link*` keys (the menu is still ours). MowLib's strings say "block" rather than
 "pedestal"; override them in our lang file if the wording matters.
 
 ## 8. CLAUDE.md

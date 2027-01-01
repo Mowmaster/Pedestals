@@ -1,0 +1,42 @@
+{
+  "title": {
+    "translate": "guide.pedestals.upgrades.fertilizer.crafting.title"
+  },
+  "items": [
+    "pedestals:upgrade_pedestal_fertilizer"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.fertilizer.crafting.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "pedestals:upgrade_pedestal_base",
+        "minecraft:composter",
+        "minecraft:bone_meal",
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "pedestals:upgrade_pedestal_fertilizer",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

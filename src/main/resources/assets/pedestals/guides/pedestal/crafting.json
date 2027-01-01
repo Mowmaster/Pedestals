@@ -1,0 +1,46 @@
+{
+  "title": {
+    "translate": "guide.pedestals.pedestal.crafting.title"
+  },
+  "items": [
+    "pedestals:block_pedestal",
+    "pedestals:block_pedestal_copper",
+    "pedestals:block_pedestal_iron",
+    "pedestals:block_pedestal_gold",
+    "pedestals:block_pedestal_diamond",
+    "pedestals:block_pedestal_netherite",
+    "pedestals:block_pedestal_netherstar"
+  ],
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.pedestal.crafting.1"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "minecraft:stone_slab",
+        "pedestals:tool_linkingtool",
+        "minecraft:stone_slab",
+        [],
+        "minecraft:stone",
+        [],
+        "minecraft:stone",
+        "minecraft:stone",
+        "minecraft:stone"
+      ],
+      "result": "pedestals:block_pedestal",
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "#pedestals:linkingtools",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    "PLP",
+    " P ",
+    "PPP"
+  ],
+  "result": {
+    "id": "pedestals:pedestal_tier_upgrade"
+  }
+}

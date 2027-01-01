@@ -1,0 +1,43 @@
+{
+  "type": "pedestals:anvil_overlevel",
+  "enchantments": "minecraft:feather_falling",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:diamond_boots",
+      "count": 1,
+      "levels": "5-7"
+    },
+    {
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:components",
+        "items": "minecraft:potion",
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "minecraft:slow_falling"
+          }
+        }
+      },
+      "count": 1,
+      "levels": "5-7"
+    },
+    {
+      "ingredient": "minecraft:netherite_boots",
+      "count": 1,
+      "levels": "8"
+    },
+    {
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:components",
+        "items": "minecraft:potion",
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "minecraft:long_slow_falling"
+          }
+        }
+      },
+      "count": 1,
+      "levels": "8"
+    }
+  ],
+  "experience_levels": 5
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "#c:ingots/copper",
+    "U": "pedestals:pedestal_tier_upgrade"
+  },
+  "pattern": [
+    "MMM",
+    "MUM",
+    "MMM"
+  ],
+  "result": {
+    "id": "pedestals:pedestal_tier_upgrade_copper"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "pedestals:upgrade_crafting",
+  "ingredients": [
+    "pedestals:upgrade_pedestal_import"
+  ],
+  "result": {
+    "id": "pedestals:upgrade_pedestal_export"
+  }
+}

@@ -1,5 +1,0 @@
-{
-  "type": "ironpedestals:entity_filter",
-  "input": "minecraft:stone_bricks",
-  "entity": "minecraft:zombie"
-}

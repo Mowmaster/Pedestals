@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "#c:gems/diamond",
+    "U": "pedestals:pedestal_tier_upgrade_gold"
+  },
+  "pattern": [
+    "MMM",
+    "MUM",
+    "MMM"
+  ],
+  "result": {
+    "id": "pedestals:pedestal_tier_upgrade_diamond"
+  }
+}

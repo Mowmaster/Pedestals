@@ -1,0 +1,22 @@
+{
+  "type": "pedestals:anvil_overlevel",
+  "enchantments": "minecraft:mending",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:diamond_block",
+      "count": 1,
+      "levels": "2-10"
+    },
+    {
+      "ingredient": "minecraft:netherite_ingot",
+      "count": 1,
+      "levels": "11"
+    },
+    {
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "11"
+    }
+  ],
+  "experience_levels": 5
+}

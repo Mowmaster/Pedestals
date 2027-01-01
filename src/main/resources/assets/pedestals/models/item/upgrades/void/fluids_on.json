@@ -1,0 +1,9 @@
+{
+  "parent": "pedestals:item/upgrades/pedestal_upgrade_modes",
+  "textures": {
+    "coin": "pedestals:item/models/upgrades/pedestal_upgrade_f",
+    "letter": "pedestals:item/models/upgrades/symbols/pedestal_upgrade_void",
+    "part": "pedestals:item/models/upgrades/pedestal_upgrade_f",
+    "symbol_dark": "pedestals:item/models/upgrades/symbols_dark/pedestal_upgrade_void"
+  }
+}

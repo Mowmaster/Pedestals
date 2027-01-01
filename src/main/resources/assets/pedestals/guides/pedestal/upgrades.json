@@ -1,0 +1,153 @@
+{
+  "title": {
+    "translate": "guide.pedestals.pedestal.upgrades.title"
+  },
+  "items": [
+    "pedestals:block_pedestal",
+    "pedestals:block_pedestal_copper",
+    "pedestals:block_pedestal_iron",
+    "pedestals:block_pedestal_gold",
+    "pedestals:block_pedestal_diamond",
+    "pedestals:block_pedestal_netherite",
+    "pedestals:block_pedestal_netherstar"
+  ],
+  "order": 3,
+  "steps": [
+    {
+      "type": "show",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "pedestals:block_pedestal_diamond[facing=up]",
+      "ticks": 10
+    },
+    {
+      "type": "idle",
+      "ticks": 10
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.pedestal.upgrades.1"
+      },
+      "ticks": 110,
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "pedestals:upgrade_pedestal_import",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "data": {
+        "upgrade": {
+          "id": "pedestals:upgrade_pedestal_import",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "idle",
+      "ticks": 60
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.pedestal.upgrades.2"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.pedestal.upgrades.3"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.pedestal.upgrades.4"
+      },
+      "ticks": 170
+    },
+    {
+      "type": "idle",
+      "ticks": 170
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.pedestal.upgrades.5"
+      },
+      "ticks": 140,
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ]
+    },
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        2.5
+      ],
+      "ticks": 40
+    },
+    {
+      "type": "idle",
+      "ticks": 30
+    },
+    {
+      "type": "place",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "state": "pedestals:block_pedestal_diamond[facing=up]"
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

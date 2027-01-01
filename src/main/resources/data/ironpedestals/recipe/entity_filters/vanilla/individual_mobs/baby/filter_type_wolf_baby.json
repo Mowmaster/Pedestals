@@ -1,6 +1,0 @@
-{
-  "type": "ironpedestals:entity_filter",
-  "input": "minecraft:brown_glazed_terracotta",
-  "entity": "minecraft:wolf",
-  "baby": true
-}

@@ -1,6 +1,0 @@
-{
-  "type": "ironpedestals:entity_filter",
-  "input": "minecraft:red_glazed_terracotta",
-  "entity": "minecraft:strider",
-  "baby": true
-}

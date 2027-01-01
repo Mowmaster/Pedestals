@@ -1,7 +1,0 @@
-{
-  "type": "ironpedestals:cobblegen",
-  "block_below": "minecraft:warped_nylium",
-  "result": {
-    "id": "minecraft:brown_mushroom_block"
-  }
-}

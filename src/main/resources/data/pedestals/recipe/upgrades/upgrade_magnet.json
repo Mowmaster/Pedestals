@@ -1,0 +1,12 @@
+{
+  "type": "pedestals:upgrade_crafting",
+  "ingredients": [
+    "pedestals:upgrade_pedestal_base",
+    "minecraft:iron_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "pedestals:upgrade_pedestal_magnet"
+  }
+}

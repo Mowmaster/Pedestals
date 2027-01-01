@@ -221,7 +221,7 @@ neoForge.ideSyncTask generateModMetadata
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
-            // Publish as com.mowmaster.ironpedestals:ironpedestals-<minecraft version>:<mod version>, so each Minecraft
+            // Publish as com.mowmaster.pedestals:pedestals-<minecraft version>:<mod version>, so each Minecraft
             // version's jar has its own name. Without this, Maven uses the Gradle project name: the version folder's.
             artifactId = "${mod_id}-${minecraft_version}"
             from components.java

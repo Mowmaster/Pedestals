@@ -1,0 +1,16 @@
+{
+  "type": "pedestals:anvil_overlevel",
+  "enchantments": "minecraft:silk_touch",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:diamond_pickaxe",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "11"
+    }
+  ],
+  "experience_levels": 5
+}

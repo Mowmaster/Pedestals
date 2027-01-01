@@ -1,0 +1,7 @@
+{
+  "type": "pedestals:upgrade_smithing",
+  "template": "pedestals:smithing_template_upgrade",
+  "base": "#pedestals:upgrades",
+  "addition": "#c:ingots/netherite",
+  "modifier": "upgradeoperatetobedrock"
+}

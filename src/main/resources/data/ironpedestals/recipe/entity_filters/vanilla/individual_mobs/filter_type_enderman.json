@@ -1,5 +1,0 @@
-{
-  "type": "ironpedestals:entity_filter",
-  "input": "minecraft:black_wool",
-  "entity": "minecraft:enderman"
-}

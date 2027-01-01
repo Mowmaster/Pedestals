@@ -1,7 +1,0 @@
-{
-  "type": "ironpedestals:upgrade_smithing",
-  "template": "ironpedestals:smithing_template_upgrade",
-  "base": "#ironpedestals:upgrades",
-  "addition": "#c:storage_blocks/emerald",
-  "modifier": "upgradetreasurechance"
-}

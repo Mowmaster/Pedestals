@@ -1,0 +1,70 @@
+{
+  "title": {
+    "translate": "guide.pedestals.upgrades.import.crafting.title"
+  },
+  "items": [
+    "pedestals:upgrade_pedestal_import"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.import.crafting.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "pedestals:upgrade_pedestal_base",
+        "minecraft:hopper",
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "pedestals:upgrade_pedestal_import",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.import.crafting.2"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "pedestals:upgrade_pedestal_export",
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "pedestals:upgrade_pedestal_import",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

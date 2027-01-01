@@ -1,0 +1,42 @@
+{
+  "title": {
+    "translate": "guide.pedestals.upgrades.void.crafting.title"
+  },
+  "items": [
+    "pedestals:upgrade_pedestal_void"
+  ],
+  "order": 1,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.void.crafting.1"
+      },
+      "ticks": 110
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        "pedestals:upgrade_pedestal_base",
+        "minecraft:ender_pearl",
+        "minecraft:cactus",
+        "minecraft:lava_bucket",
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "result": "pedestals:upgrade_pedestal_void",
+      "ticks": 110,
+      "shapeless": true
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    }
+  ]
+}

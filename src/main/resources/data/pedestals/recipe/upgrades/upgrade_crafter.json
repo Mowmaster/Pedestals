@@ -1,0 +1,10 @@
+{
+  "type": "pedestals:upgrade_crafting",
+  "ingredients": [
+    "pedestals:upgrade_pedestal_base",
+    "minecraft:crafting_table"
+  ],
+  "result": {
+    "id": "pedestals:upgrade_pedestal_crafter"
+  }
+}

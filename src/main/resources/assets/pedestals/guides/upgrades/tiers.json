@@ -1,0 +1,249 @@
+{
+  "title": {
+    "translate": "guide.pedestals.upgrades.tiers.title"
+  },
+  "items": [
+    "pedestals:upgrade_pedestal_import",
+    "pedestals:upgrade_pedestal_export",
+    "pedestals:upgrade_pedestal_magnet",
+    "pedestals:upgrade_pedestal_void",
+    "pedestals:upgrade_pedestal_packager",
+    "pedestals:upgrade_pedestal_unpackager",
+    "pedestals:upgrade_pedestal_crafter",
+    "pedestals:upgrade_pedestal_bottler",
+    "pedestals:upgrade_pedestal_unbottler",
+    "pedestals:upgrade_pedestal_fluidconverter",
+    "pedestals:upgrade_pedestal_recycler",
+    "pedestals:upgrade_pedestal_smelter",
+    "pedestals:upgrade_pedestal_smoker",
+    "pedestals:upgrade_pedestal_blaster",
+    "pedestals:upgrade_pedestal_generator",
+    "pedestals:upgrade_pedestal_breaker",
+    "pedestals:upgrade_pedestal_placer",
+    "pedestals:upgrade_pedestal_filler",
+    "pedestals:upgrade_pedestal_quarry",
+    "pedestals:upgrade_pedestal_chopper",
+    "pedestals:upgrade_pedestal_pump",
+    "pedestals:upgrade_pedestal_drain",
+    "pedestals:upgrade_pedestal_harvester",
+    "pedestals:upgrade_pedestal_planter",
+    "pedestals:upgrade_pedestal_fertilizer",
+    "pedestals:upgrade_pedestal_hiveharvester",
+    "pedestals:upgrade_pedestal_sheerer",
+    "pedestals:upgrade_pedestal_milker",
+    "pedestals:upgrade_pedestal_breeder",
+    "pedestals:upgrade_pedestal_attacker",
+    "pedestals:upgrade_pedestal_fan",
+    "pedestals:upgrade_pedestal_dropper",
+    "pedestals:upgrade_pedestal_cobblegen",
+    "pedestals:upgrade_pedestal_enchanter",
+    "pedestals:upgrade_pedestal_anvil",
+    "pedestals:upgrade_pedestal_sacrifice",
+    "pedestals:upgrade_pedestal_reactor"
+  ],
+  "order": 10,
+  "plate": {
+    "width": 0
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.tiers.1"
+      },
+      "ticks": 180
+    },
+    {
+      "type": "crafting",
+      "grid": [
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          {
+            "id": "pedestals:upgrade_pedestal_import",
+            "count": 1
+          },
+          {
+            "id": "pedestals:upgrade_pedestal_import",
+            "count": 1,
+            "components": {
+              "pedestals:upgrade_tier": 1
+            }
+          },
+          {
+            "id": "pedestals:upgrade_pedestal_import",
+            "count": 1,
+            "components": {
+              "pedestals:upgrade_tier": 2
+            }
+          },
+          {
+            "id": "pedestals:upgrade_pedestal_import",
+            "count": 1,
+            "components": {
+              "pedestals:upgrade_tier": 3
+            }
+          },
+          {
+            "id": "pedestals:upgrade_pedestal_import",
+            "count": 1,
+            "components": {
+              "pedestals:upgrade_tier": 4
+            }
+          },
+          {
+            "id": "pedestals:upgrade_pedestal_import",
+            "count": 1,
+            "components": {
+              "pedestals:upgrade_tier": 5
+            }
+          }
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ],
+        [
+          "minecraft:copper_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:diamond",
+          "minecraft:netherite_ingot",
+          "minecraft:nether_star"
+        ]
+      ],
+      "result": [
+        {
+          "id": "pedestals:upgrade_pedestal_import",
+          "count": 1,
+          "components": {
+            "pedestals:upgrade_tier": 1
+          }
+        },
+        {
+          "id": "pedestals:upgrade_pedestal_import",
+          "count": 1,
+          "components": {
+            "pedestals:upgrade_tier": 2
+          }
+        },
+        {
+          "id": "pedestals:upgrade_pedestal_import",
+          "count": 1,
+          "components": {
+            "pedestals:upgrade_tier": 3
+          }
+        },
+        {
+          "id": "pedestals:upgrade_pedestal_import",
+          "count": 1,
+          "components": {
+            "pedestals:upgrade_tier": 4
+          }
+        },
+        {
+          "id": "pedestals:upgrade_pedestal_import",
+          "count": 1,
+          "components": {
+            "pedestals:upgrade_tier": 5
+          }
+        },
+        {
+          "id": "pedestals:upgrade_pedestal_import",
+          "count": 1,
+          "components": {
+            "pedestals:upgrade_tier": 6
+          }
+        }
+      ],
+      "ticks": 180
+    },
+    {
+      "type": "idle",
+      "ticks": 180
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.tiers.2"
+      },
+      "ticks": 150
+    },
+    {
+      "type": "idle",
+      "ticks": 150
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.tiers.3"
+      },
+      "ticks": 100
+    },
+    {
+      "type": "idle",
+      "ticks": 100
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.tiers.4"
+      },
+      "ticks": 120
+    },
+    {
+      "type": "idle",
+      "ticks": 120
+    }
+  ]
+}

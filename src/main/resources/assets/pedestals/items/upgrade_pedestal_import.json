@@ -1,0 +1,192 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "pedestals:upgrade_mode_display",
+    "on_true": {
+      "type": "minecraft:select",
+      "property": "minecraft:component",
+      "component": "pedestals:upgrade_mode_display",
+      "cases": [
+        {
+          "when": {
+            "type": "mowlib:items",
+            "enabled": true
+          },
+          "model": {
+            "type": "minecraft:model",
+            "model": "pedestals:item/upgrades/import/items_on",
+            "tints": [
+              {
+                "type": "pedestals:upgrade_tier"
+              },
+              {
+                "type": "pedestals:upgrade_tier",
+                "symbol": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "type": "mowlib:items",
+            "enabled": false
+          },
+          "model": {
+            "type": "minecraft:model",
+            "model": "pedestals:item/upgrades/import/items_off",
+            "tints": [
+              {
+                "type": "pedestals:upgrade_tier"
+              },
+              {
+                "type": "pedestals:upgrade_tier",
+                "symbol": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "type": "mowlib:fluids",
+            "enabled": true
+          },
+          "model": {
+            "type": "minecraft:model",
+            "model": "pedestals:item/upgrades/import/fluids_on",
+            "tints": [
+              {
+                "type": "pedestals:upgrade_tier"
+              },
+              {
+                "type": "pedestals:upgrade_tier",
+                "symbol": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "type": "mowlib:fluids",
+            "enabled": false
+          },
+          "model": {
+            "type": "minecraft:model",
+            "model": "pedestals:item/upgrades/import/fluids_off",
+            "tints": [
+              {
+                "type": "pedestals:upgrade_tier"
+              },
+              {
+                "type": "pedestals:upgrade_tier",
+                "symbol": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "type": "mowlib:energy",
+            "enabled": true
+          },
+          "model": {
+            "type": "minecraft:model",
+            "model": "pedestals:item/upgrades/import/energy_on",
+            "tints": [
+              {
+                "type": "pedestals:upgrade_tier"
+              },
+              {
+                "type": "pedestals:upgrade_tier",
+                "symbol": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "type": "mowlib:energy",
+            "enabled": false
+          },
+          "model": {
+            "type": "minecraft:model",
+            "model": "pedestals:item/upgrades/import/energy_off",
+            "tints": [
+              {
+                "type": "pedestals:upgrade_tier"
+              },
+              {
+                "type": "pedestals:upgrade_tier",
+                "symbol": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "type": "mowlib:experience",
+            "enabled": true
+          },
+          "model": {
+            "type": "minecraft:model",
+            "model": "pedestals:item/upgrades/import/experience_on",
+            "tints": [
+              {
+                "type": "pedestals:upgrade_tier"
+              },
+              {
+                "type": "pedestals:upgrade_tier",
+                "symbol": true
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "type": "mowlib:experience",
+            "enabled": false
+          },
+          "model": {
+            "type": "minecraft:model",
+            "model": "pedestals:item/upgrades/import/experience_off",
+            "tints": [
+              {
+                "type": "pedestals:upgrade_tier"
+              },
+              {
+                "type": "pedestals:upgrade_tier",
+                "symbol": true
+              }
+            ]
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "pedestals:item/upgrade_pedestal_import",
+        "tints": [
+          {
+            "type": "pedestals:upgrade_tier"
+          },
+          {
+            "type": "pedestals:upgrade_tier",
+            "symbol": true
+          }
+        ]
+      }
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "pedestals:item/upgrades/import/items_on",
+      "tints": [
+        {
+          "type": "pedestals:upgrade_tier"
+        },
+        {
+          "type": "pedestals:upgrade_tier",
+          "symbol": true
+        }
+      ]
+    }
+  }
+}

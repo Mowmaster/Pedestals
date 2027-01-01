@@ -1,0 +1,34 @@
+{
+  "type": "pedestals:anvil_overlevel",
+  "enchantments": "minecraft:fire_protection",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:diamond_chestplate",
+      "count": 1,
+      "levels": "5-10"
+    },
+    {
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:components",
+        "items": "minecraft:potion",
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "minecraft:fire_resistance"
+          }
+        }
+      },
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:netherite_chestplate",
+      "count": 1,
+      "levels": "11"
+    },
+    {
+      "ingredient": "minecraft:nether_star",
+      "count": 1,
+      "levels": "11"
+    }
+  ],
+  "experience_levels": 5
+}

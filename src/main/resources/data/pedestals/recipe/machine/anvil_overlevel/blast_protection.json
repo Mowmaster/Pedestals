@@ -1,0 +1,26 @@
+{
+  "type": "pedestals:anvil_overlevel",
+  "enchantments": "minecraft:blast_protection",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:diamond_chestplate",
+      "count": 1,
+      "levels": "5-10"
+    },
+    {
+      "ingredient": "minecraft:tnt",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:netherite_chestplate",
+      "count": 1,
+      "levels": "11"
+    },
+    {
+      "ingredient": "minecraft:end_crystal",
+      "count": 1,
+      "levels": "11"
+    }
+  ],
+  "experience_levels": 5
+}

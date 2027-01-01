@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "pedestals:item/pedestal_upgrade",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "pedestals:pedestal_upgrade"
+      }
+    ]
+  }
+}

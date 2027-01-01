@@ -1,0 +1,12 @@
+{
+  "type": "pedestals:upgrade_crafting",
+  "ingredients": [
+    "pedestals:upgrade_pedestal_base",
+    "minecraft:wheat",
+    "minecraft:carrot",
+    "#minecraft:small_flowers"
+  ],
+  "result": {
+    "id": "pedestals:upgrade_pedestal_breeder"
+  }
+}

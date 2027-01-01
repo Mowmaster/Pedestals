@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "pedestals:block_pedestal",
+    "pedestals:block_pedestal_copper",
+    "pedestals:block_pedestal_iron",
+    "pedestals:block_pedestal_gold",
+    "pedestals:block_pedestal_diamond",
+    "pedestals:block_pedestal_netherite",
+    "pedestals:block_pedestal_netherstar"
+  ]
+}

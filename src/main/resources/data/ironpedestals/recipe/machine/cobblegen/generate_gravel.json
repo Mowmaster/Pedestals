@@ -1,7 +1,0 @@
-{
-  "type": "ironpedestals:cobblegen",
-  "block_below": "minecraft:gravel",
-  "result": {
-    "id": "minecraft:gravel"
-  }
-}
