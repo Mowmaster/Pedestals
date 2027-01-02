@@ -441,7 +441,7 @@
   "guide.pedestals.upgrades.bloodreactor.1": "Burns blood sacrifices on pedestals selected with a Pedestal Work Card into energy: 1000 for each heart, and 5000 more if the mob died for it.",
   "guide.pedestals.upgrades.bloodreactor.2": "That's multiplied by how rare the mob is, plus 0.1 for each thing it can drop, plus the offering's bonus, plus 0.5 for each sacrifice the mob gave before.",
   "guide.pedestals.upgrades.bloodreactor.3": "Different mobs make it better: 0.5 more for each one among the last 10. The same mob again and again makes less each time; with 11 mobs taking turns, none ever does.",
-  "guide.pedestals.upgrades.bloodreactor.4": "It goes on while there are sacrifices and room for their energy. Each one in a row adds 0.05 (up to 2) and burns a tick faster (up to twice as fast). When it stops, both fade twice as fast.",
+  "guide.pedestals.upgrades.bloodreactor.4": "It goes on while there are sacrifices and room for their energy. Each one in a row adds 0.05 (up to 2) and burns a tick faster (up to twice as fast). When it stops, both fade twice as fast, and the ritual ends once they're gone.",
   "guide.pedestals.upgrades.bloodreactor.5": "It always burns the mob it used the longest ago: the comparator shows that pedestal, and the eye looks at it.",
   "guide.pedestals.upgrades.bloodreactor.crafting.title": "Blood Sacrifice Reactor: making one",
   "guide.pedestals.upgrades.bloodreactor.crafting.1": "Craft an Upgrade Base with the items shown, in any order. The upgrade comes out at the base's tier.",

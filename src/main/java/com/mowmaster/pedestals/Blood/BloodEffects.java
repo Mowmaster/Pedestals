@@ -75,29 +75,30 @@ public final class BloodEffects
 
     // ---- The reactor ----
 
-    // A sacrifice starts to burn: it's drawn in from its pedestal, and glyphs close in on the reactor. chant: with the
-    // sound (a fast reactor only plays it now and then).
-    public static void consume(ServerLevel level, BasePedestalBlockEntity reactor, BasePedestalBlockEntity source, boolean chant)
+    // A sacrifice starts to burn: it's drawn in from its pedestal, and glyphs close in on the reactor. ticks: how long it
+    // will burn; a fast reactor makes less of a show of each. chant: with the sound (that one only plays it now and then).
+    public static void consume(ServerLevel level, BasePedestalBlockEntity reactor, BasePedestalBlockEntity source, int ticks, boolean chant)
     {
         if (chant) level.playSound(null, reactor.getBlockPos(), CONSUME.get(), SoundSource.BLOCKS, 0.8F, 1);
         if (!shows(reactor)) return;
         Vec3 from = topOf(source);
-        level.sendParticles(new TrailParticleOption(topOf(reactor), BLOOD, 30), from.x, from.y, from.z, 16, 0.15, 0.15, 0.15, 0);
-        glyphs(level, reactor, 14);
+        level.sendParticles(new TrailParticleOption(topOf(reactor), BLOOD, 30), from.x, from.y, from.z, Math.clamp(ticks / 4, 6, 16), 0.15, 0.15, 0.15, 0);
+        glyphs(level, reactor, Math.clamp(ticks / 6, 2, 14));
     }
 
-    // While it burns, once per heartbeat: thump, a few glyphs, and now and then something whispers
-    public static void burn(ServerLevel level, BasePedestalBlockEntity reactor)
+    // While the ritual goes on: a thump, a few glyphs with it, and now and then something whispers
+    public static void heartbeat(ServerLevel level, BasePedestalBlockEntity reactor)
     {
         level.playSound(null, reactor.getBlockPos(), HEARTBEAT.get(), SoundSource.BLOCKS, 0.6F, 1);
         if (level.getRandom().nextInt(5) == 0) level.playSound(null, reactor.getBlockPos(), WHISPER.get(), SoundSource.BLOCKS, 0.5F, 0.9F + level.getRandom().nextFloat() * 0.2F);
-        if (shows(reactor)) glyphs(level, reactor, 5);
+        glyphs(level, reactor, 3);
     }
 
     // The glyphs circle up from the ground around the pedestal and vanish into it (BloodGlyphParticle). The speed is how
     // far out they start: each gets a random direction from it.
-    private static void glyphs(ServerLevel level, BasePedestalBlockEntity reactor, int count)
+    public static void glyphs(ServerLevel level, BasePedestalBlockEntity reactor, int count)
     {
+        if (!shows(reactor)) return;
         BlockPos pos = reactor.getBlockPos();
         level.sendParticles(GLYPH.get(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, count, 0, 0, 0, 1);
     }
