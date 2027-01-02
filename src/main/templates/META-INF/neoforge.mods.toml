@@ -32,7 +32,7 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="mowlib"
 type="required"
-versionRange="[0.0.9,1.0.0)"
+versionRange="[27.1.1,27.12.31)"
 ordering="AFTER"
 side="BOTH"
 
