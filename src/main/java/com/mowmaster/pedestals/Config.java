@@ -278,6 +278,73 @@ public class Config {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Blood sacrifices: the sacrifice upgrade's blood mode takes them from mobs, the blood sacrifice reactor burns them.",
+                "How rare each mob is, and which drops it asks for (and in which order), are in the pedestals:blood_sacrifice data map, for datapacks.",
+                "A sacrifice makes: (its energy) x (rarity + drops + offering + variety, added up) x wear").push("blood_sacrifice");
+    }
+
+    // ---- Blood sacrifices: making them (sacrifice upgrade, blood mode) ----
+
+    public static final ModConfigSpec.DoubleValue BLOOD_HEARTS = BUILDER
+            .comment("Hearts a sacrifice takes from the mob. A mob that couldn't give this much again dies with it.")
+            .defineInRange("hearts_per_sacrifice", 1.0, 0.5, 1000);
+    public static final ModConfigSpec.IntValue BLOOD_ENERGY_PER_HEART = BUILDER
+            .comment("Energy each heart is worth, before the multipliers")
+            .defineInRange("energy_per_heart", 1000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue BLOOD_KILL_BONUS = BUILDER
+            .comment("Energy added (before the multipliers) when the sacrifice killed the mob")
+            .defineInRange("kill_bonus_energy", 5000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.DoubleValue BLOOD_DEFAULT_RARITY = BUILDER
+            .comment("Rarity multiplier of mobs the pedestals:blood_sacrifice data map gives none")
+            .defineInRange("default_rarity", 1.0, 0, 1000000);
+    public static final ModConfigSpec.DoubleValue BLOOD_DROP_BONUS = BUILDER
+            .comment("Added to the multiplier for each different item the mob can drop (0.1: a witch, with 7, adds 0.7)")
+            .defineInRange("multiplier_per_drop", 0.1, 0, 1000000);
+    public static final ModConfigSpec.DoubleValue BLOOD_EXACT_OFFERING = BUILDER
+            .comment("Added to the multiplier when the pedestal held exactly the drops the sacrifice needed and nothing else (mobs with more than one possible drop only)")
+            .defineInRange("exact_offering_multiplier", 2.0, 0, 1000000);
+    public static final ModConfigSpec.DoubleValue BLOOD_PURE_OFFERING = BUILDER
+            .comment("Added instead when it held only that drop, but more of it than needed")
+            .defineInRange("pure_offering_multiplier", 1.5, 0, 1000000);
+    public static final ModConfigSpec.IntValue BLOOD_DEFAULT_EXPERIENCE = BUILDER
+            .comment("Experience points a sacrifice costs for mobs that give none when killed (others cost what they're worth)")
+            .defineInRange("experience_if_mob_has_none", 22, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue BLOOD_EXPERIENCE_INCREASE = BUILDER
+            .comment("Extra experience points for each sacrifice the same mob already gave")
+            .defineInRange("experience_increase", 1, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue BLOOD_ITEM_INCREASE = BUILDER
+            .comment("Extra drops for each sacrifice the same mob already gave (drops that don't stack always stay at one)")
+            .defineInRange("item_increase", 1, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue BLOOD_KILL_DELAY = BUILDER
+            .comment("Seconds a mob that already gave a sacrifice is left alive while the pedestal can't pay for the next one; then it's killed for nothing and the cost starts over with the next mob (0: at once)")
+            .defineInRange("kill_delay_seconds", 10, 0, 86400);
+    public static final ModConfigSpec.BooleanValue BLOOD_TAMED = BUILDER
+            .comment("Tamed mobs (with an owner) can be sacrificed too")
+            .define("sacrifice_tamed_mobs", false);
+    public static final ModConfigSpec.BooleanValue BLOOD_MOB_FILTER = BUILDER
+            .comment("The block under the pedestal limits which mobs are sacrificed, like for the attacker and fan (diamond block: monsters, stone: bats...; blocks without a mob filter recipe allow all)")
+            .define("use_mob_filter_block", true);
+
+    // ---- Blood sacrifices: burning them (blood sacrifice reactor) ----
+
+    public static final ModConfigSpec.DoubleValue BLOOD_VARIETY = BUILDER
+            .comment("Added to the multiplier for each different mob among the recently burned ones, after the first")
+            .defineInRange("variety_multiplier", 0.5, 0, 1000000);
+    public static final ModConfigSpec.IntValue BLOOD_WEAR = BUILDER
+            .comment("Percent less energy each time the same mob is burned again (it's back to full once the mob drops out of the recent ones)")
+            .defineInRange("wear_percent", 5, 0, 100);
+    public static final ModConfigSpec.IntValue BLOOD_WEAR_MINIMUM = BUILDER
+            .comment("However often the same mob is burned, it still makes at least this percent")
+            .defineInRange("wear_minimum_percent", 10, 0, 100);
+    public static final ModConfigSpec.IntValue BLOOD_RECENT = BUILDER
+            .comment("How many of the last burned sacrifices count as recent (10: taking turns between 11 different mobs never wears any of them)")
+            .defineInRange("recent_count", 10, 1, 1000);
+    public static final ModConfigSpec.IntValue BLOOD_BURN_TICKS = BUILDER
+            .comment("Ticks a sacrifice burns in a tier 0 reactor (higher upgrade tiers take off twice their ticks_reduced)")
+            .defineInRange("burn_ticks", 100, 1, Integer.MAX_VALUE);
+
+    static {
+        BUILDER.pop();
     }
 
     static final ModConfigSpec SPEC = BUILDER.build();

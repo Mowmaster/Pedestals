@@ -1,0 +1,293 @@
+{
+  "title": {
+    "translate": "guide.pedestals.upgrades.sacrifice.blood.title"
+  },
+  "items": [
+    "pedestals:upgrade_pedestal_sacrifice"
+  ],
+  "order": 1,
+  "blocks": [
+    {
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "pedestals:block_pedestal[facing=up]"
+    }
+  ],
+  "steps": [
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        0.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "pedestals:upgrade_pedestal_sacrifice",
+        "count": 1,
+        "components": {
+          "pedestals:sacrifice_mob": {}
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "upgrade": {
+          "id": "pedestals:upgrade_pedestal_sacrifice",
+          "count": 1,
+          "components": {
+            "pedestals:sacrifice_mob": {}
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.sacrifice.blood.1"
+      },
+      "ticks": 150
+    },
+    {
+      "type": "highlight",
+      "ticks": 150,
+      "from": [
+        0,
+        1,
+        2
+      ],
+      "to": [
+        5,
+        2,
+        5
+      ]
+    },
+    {
+      "type": "item",
+      "item": "minecraft:zombie_spawn_egg",
+      "at": [
+        1.5,
+        1.4,
+        3.5
+      ],
+      "ticks": 0,
+      "id": "mob",
+      "spin": true,
+      "scale": 0.9
+    },
+    {
+      "type": "item",
+      "item": "minecraft:cow_spawn_egg",
+      "at": [
+        3.6,
+        1.4,
+        3.2
+      ],
+      "ticks": 0,
+      "id": "other",
+      "spin": true,
+      "scale": 0.9
+    },
+    {
+      "type": "idle",
+      "ticks": 150
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.sacrifice.blood.2"
+      },
+      "ticks": 190
+    },
+    {
+      "type": "highlight",
+      "ticks": 60,
+      "from": [
+        1.1,
+        1,
+        3.1
+      ],
+      "to": [
+        1.9,
+        1.9,
+        3.9
+      ],
+      "color": "#FFFFFF"
+    },
+    {
+      "type": "idle",
+      "ticks": 40
+    },
+    {
+      "type": "item",
+      "id": "drop",
+      "item": "minecraft:rotten_flesh",
+      "from": [
+        3.5,
+        2.4,
+        0.5
+      ],
+      "at": [
+        2.5,
+        2.0,
+        0.5
+      ],
+      "ticks": 15,
+      "spin": true
+    },
+    {
+      "type": "remove",
+      "id": "drop"
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "minecraft:rotten_flesh",
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 45
+    },
+    {
+      "type": "item",
+      "id": "blood",
+      "item": "minecraft:redstone",
+      "from": [
+        1.5,
+        1.6,
+        3.5
+      ],
+      "at": [
+        2.5,
+        2.0,
+        0.5
+      ],
+      "ticks": 15
+    },
+    {
+      "type": "remove",
+      "id": "blood"
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "pedestals:blood_sacrifice",
+                "count": 1,
+                "components": {
+                  "pedestals:blood_sacrifice": {
+                    "mob": "minecraft:zombie",
+                    "energy": 1000,
+                    "killed": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 75
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.sacrifice.blood.3"
+      },
+      "ticks": 170
+    },
+    {
+      "type": "idle",
+      "ticks": 60
+    },
+    {
+      "type": "remove",
+      "id": "mob"
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "pedestals:blood_sacrifice",
+                "count": 1,
+                "components": {
+                  "pedestals:blood_sacrifice": {
+                    "mob": "minecraft:zombie",
+                    "energy": 6000,
+                    "killed": true
+                  },
+                  "minecraft:enchantment_glint_override": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 110
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.sacrifice.blood.4"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    }
+  ]
+}

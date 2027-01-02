@@ -3,6 +3,7 @@ package com.mowmaster.pedestals.Items;
 import com.mojang.serialization.Codec;
 import com.mowmaster.mowlib.MowLibReferences;
 import com.mowmaster.mowlib.util.MowLibOwner;
+import com.mowmaster.pedestals.Blood.BloodSacrifice;
 import com.mowmaster.pedestals.Items.PedestalUpgrades.TierSpan;
 import com.mowmaster.pedestals.Items.Upgrades.UpgradeMode;
 import com.mowmaster.pedestals.Items.Upgrades.UpgradeModifiers;
@@ -60,10 +61,13 @@ public class PedestalDataComponents
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<MowLibOwner>> UPGRADE_OWNER =
             COMPONENTS.registerComponentType("upgrade_owner", builder -> builder.persistent(MowLibOwner.CODEC).networkSynchronized(MowLibOwner.STREAM_CODEC));
 
-    // On a sacrifice upgrade: the mob type, which isn't made yet. Nothing sets or reads it now; it stays registered so
-    // upgrades from test versions that have it still load (an item with an unknown component can't be read).
+    // On a sacrifice upgrade: makes blood sacrifices from mobs (absent = enchantment sacrifices)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> SACRIFICE_MOB =
             COMPONENTS.registerComponentType("sacrifice_mob", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+
+    // On a blood sacrifice: whose blood it is and what it's worth
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BloodSacrifice>> BLOOD_SACRIFICE =
+            COMPONENTS.registerComponentType("blood_sacrifice", builder -> builder.persistent(BloodSacrifice.CODEC).networkSynchronized(BloodSacrifice.STREAM_CODEC));
 
     public static void register(IEventBus eventBus)
     {

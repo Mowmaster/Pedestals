@@ -1,6 +1,5 @@
 package com.mowmaster.pedestals.Items.Upgrades.Pedestal;
 
-import com.mojang.serialization.Codec;
 import com.mowmaster.mowlib.transport.AmountResource;
 import com.mowmaster.mowlib.transport.EnergyTransportType;
 import com.mowmaster.mowlib.transport.ExperienceTransportType;
@@ -32,8 +31,6 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -65,8 +62,7 @@ public class ItemUpgradeReactor extends ItemUpgradeBase
     private static final String ENERGY_PER_XP = "reactor_energy_per_xp";
     private static final String TIER = "reactor_tier";
     private static final String NEXT = "reactor_next";                 // index of the next sacrifice's pedestal, -1 = none
-    private static final String RECENT = "reactor_recent";             // kinds of the last burned sacrifices, oldest first
-    private static final String WEAR = "reactor_wear";                 // kind -> times burned while recent
+    private static final SacrificeHistory HISTORY = new SacrificeHistory("reactor_recent", "reactor_wear"); // what it burned lately
     private static final int EFFECT_TICKS = 20 * 20;
 
     public ItemUpgradeReactor(Properties properties)
@@ -171,25 +167,15 @@ public class ItemUpgradeReactor extends ItemUpgradeBase
         long seconds = (long) tier * Config.REACTOR_BURN_SECONDS.getAsInt() * (next >= 15 ? 2 : 1);
 
         // Wear and variety come from the recent kinds
-        String kind = SacrificeItem.kind(sacrifice);
-        List<String> recent = new ArrayList<>(data.read(RECENT, Codec.STRING.listOf()).orElse(List.of()));
-        Map<String, Integer> wear = new HashMap<>(data.read(WEAR, Codec.unboundedMap(Codec.STRING, Codec.INT)).orElse(Map.of()));
-        int uses = recent.contains(kind) ? wear.getOrDefault(kind, 0) : 0;
-        double wearFactor = Math.pow(1 - Config.REACTOR_WEAR.getAsInt() / 100.0, uses);
-        wear.put(kind, uses + 1);
-        recent.add(kind);
-        while (recent.size() > Config.REACTOR_RECENT.getAsInt()) recent.removeFirst();
-        wear.keySet().retainAll(recent);
-        int kinds = new HashSet<>(recent).size();
-        double variety = 1 + Config.REACTOR_VARIETY_BONUS.getAsInt() / 100.0 * (kinds - 1);
+        SacrificeHistory.Use use = HISTORY.add(data, SacrificeItem.kind(sacrifice), Config.REACTOR_RECENT.getAsInt());
+        double wearFactor = Math.pow(1 - Config.REACTOR_WEAR.getAsInt() / 100.0, use.uses());
+        double variety = 1 + Config.REACTOR_VARIETY_BONUS.getAsInt() / 100.0 * (use.kinds() - 1);
         double tierBonus = 1 + Config.REACTOR_TIER_BONUS.getAsInt() / 100.0 * (tier - 1);
 
         data.putInt(BURN_LEFT, (int) Math.min(Integer.MAX_VALUE, xpPerSecond * seconds));
         data.putInt(XP_PER_SECOND, xpPerSecond);
         data.putDouble(ENERGY_PER_XP, Config.REACTOR_ENERGY_PER_XP.getAsInt() * tierBonus * variety * wearFactor);
         data.putInt(TIER, tier);
-        data.store(RECENT, Codec.STRING.listOf(), recent);
-        data.store(WEAR, Codec.unboundedMap(Codec.STRING, Codec.INT), wear);
         pedestal.upgradeDataChanged();
 
         if (pedestal.canSpawnParticles()) TransportTypes.ITEMS.get().sendTransferParticles(level, topOf(source), topOf(pedestal), ItemResource.of(sacrifice));

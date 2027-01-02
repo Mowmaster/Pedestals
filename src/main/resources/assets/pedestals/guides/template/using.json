@@ -40,7 +40,8 @@
     "pedestals:upgrade_pedestal_enchanter",
     "pedestals:upgrade_pedestal_anvil",
     "pedestals:upgrade_pedestal_sacrifice",
-    "pedestals:upgrade_pedestal_reactor"
+    "pedestals:upgrade_pedestal_reactor",
+    "pedestals:upgrade_pedestal_bloodreactor"
   ],
   "order": 11,
   "plate": {

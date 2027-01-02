@@ -27,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 //  - the stored item spinning on top
 //  - the upgrade as a small "coin" on each of the pillar's four sides
 //  - the tool lying flat on the top
+//  - the circle around a burning blood sacrifice reactor (RitualCircle)
 //  - the upgrade's ghost items (missing inputs): pulsing items with the amount needed above them, over the input
 //    pedestals they belong on, or circling this pedestal (drawn by MowLib's GhostItemRenderer)
 // 26.x renderers work in two steps (see CrystalBlocks' chest renderer): extractRenderState copies what's needed
@@ -80,6 +81,7 @@ public class BasePedestalBlockEntityRenderer implements BlockEntityRenderer<Base
         // Only the inserted tool, not the upgrade's default one (1.20 showed the default too)
         itemModelResolver.updateForTopItem(state.tool, pedestal.rendersUpgrade() ? pedestal.getTool(row) : ItemStack.EMPTY, ItemDisplayContext.FIXED, pedestal.getLevel(), null, seed);
 
+        RitualCircle.extract(state.ritual, pedestal, partialTick);
         ghostRenderer.extract(state.ghosts, pedestal.getAllGhosts(), pedestal.getLevel(), pedestal.getBlockPos(), seed);
     }
 
@@ -96,7 +98,7 @@ public class BasePedestalBlockEntityRenderer implements BlockEntityRenderer<Base
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera)
     {
-        if (state.item.isEmpty() && state.upgrade.isEmpty() && state.tool.isEmpty() && state.ghosts.isEmpty()) return;
+        if (state.item.isEmpty() && state.upgrade.isEmpty() && state.tool.isEmpty() && state.ritual.isEmpty() && state.ghosts.isEmpty()) return;
 
         poseStack.pushPose();
         // Turn the whole block so "up" points the way the pedestal faces (getRotation turns UP onto that direction).
@@ -141,18 +143,22 @@ public class BasePedestalBlockEntityRenderer implements BlockEntityRenderer<Base
             poseStack.popPose();
         }
 
+        RitualCircle.submit(state.ritual, poseStack, submitNodeCollector);
+
         poseStack.popPose();
 
         // Ghosts are drawn in world directions (not turned with the pedestal), so they can face the camera
         ghostRenderer.submit(state.ghosts, state.facing, state.spin, poseStack, submitNodeCollector, camera);
     }
 
-    // Normally just this block and the space above it; with ghosts, out to every pedestal they float over.
+    // Normally just this block and the space above it; with ghosts, out to every pedestal they float over, and with a
+    // burning blood sacrifice reactor, out to the edge of its circle (half a block further than the blocks around it).
     // (A NeoForge addition: renderers are skipped when this box is off screen.)
     @Override
     public AABB getRenderBoundingBox(BasePedestalBlockEntity pedestal)
     {
-        return GhostItemRenderer.boundingBox(pedestal.getBlockPos(), pedestal.getAllGhosts());
+        AABB box = GhostItemRenderer.boundingBox(pedestal.getBlockPos(), pedestal.getAllGhosts());
+        return RitualCircle.isShowing(pedestal) ? box.minmax(new AABB(pedestal.getBlockPos()).inflate(RitualCircle.CIRCLE_RADIUS)) : box;
     }
 
     public static class State extends BlockEntityRenderState
@@ -162,6 +168,7 @@ public class BasePedestalBlockEntityRenderer implements BlockEntityRenderer<Base
         final ItemStackRenderState tool = new ItemStackRenderState();
         Direction facing = Direction.UP;
         float spin;
+        final RitualCircle.State ritual = new RitualCircle.State();
         final GhostItemRenderer.Ghosts ghosts = new GhostItemRenderer.Ghosts();
     }
 }

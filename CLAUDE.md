@@ -31,6 +31,10 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
 - Specials (`UpgradeModifiers.SPECIALS`: entity containers, remote storage, bedrock, gentle, treasure, purified, drop chance, knowledge, mending) are stored in `upgrade_modifiers`, set to full by the Upgrade smithing template (`smithing_template_upgrade`; `Recipes/UpgradeSmithingRecipe`, `pedestals:upgrade_smithing`, `recipe/upgrade_smithing/`). Template: dungeon chests (`loot_modifiers/upgrade_template_in_dungeons.json` -> `loot_table/chests/upgrade_template`), 8 diamonds around one -> 2. The modification upgrade and `upgrademodification_global` recipes are gone.
 - Upgrade visuals: models `upgrades/pedestal_upgrade` (+ `_modes`: outer ring untinted for transport-mode / reactor frames) = greyscale frame + `pedestal_upgrade_plate` (tintindex 0), `symbols/<name>` overlay (untinted colours) + `symbols_dark/<name>` (black parts stored white, tintindex 1). Item JSON tints: `pedestals:upgrade_tier` (`ClientSide/UpgradeTierTint`; `"symbol": true` = contrast colour). Tier colours: stone, copper, iron, gold, diamond, netherite blocks, purple concrete (`mowlib:block_colors`).
 - 1.16 ports: XP Enchanter (work-card power blocks, power capped at 100), Recycler (XP grindstone + recycler, `pedestals:recycling` item data map, paid curse removal), XP Anvil (input pedestals, over-level and conflict recipes, ghost items with labels, pauses on a stuck craft, redstone skips it), Sacrifice upgrade + Enchantment Sacrifice Reactor (`pedestals:reactor_effects` mob-effect data map).
+- Blood sacrifices (`Blood/`, config `[blood_sacrifice]`): the sacrifice upgrade has two modes (offhand right-click, `sacrifice_mob` component = blood; the work card type follows the mode). Blood mode = `Items/Upgrades/Pedestal/BloodSacrificing`: an area card; one target mob at a time (glows, held through the `bled_mob` entity attachment `BledMob` in `PedestalAttachments`, which also counts its sacrifices, so the cost belongs to the mob and dies with it). Each sacrifice = 1 heart + the mob's XP + one random drop (picked in advance = comparator signal), each +1 per earlier sacrifice, taken from the pedestal itself; offering bonus 2 / 1.5; a mob that can't give another heart, or drops nothing, dies with it (powered up, +5000). Can't pay: a mob that already gave is killed for nothing after `kill_delay_seconds`, a fresh one is waited on.
+  Item `blood_sacrifice` (`BloodSacrifice` component: all its numbers, fixed when made). `ItemUpgradeBloodReactor`: energy x (rarity + drops + offering + variety) x wear, burned over `burn_ticks` (tier ticks x 2 off); next = the mob burned longest ago, so 11 mobs in turn never wear with `recent_count` 10. `SacrificeHistory` (recent kinds, wear) is shared with the enchantment reactor.
+  Per mob: data map `pedestals:blood_sacrifice` (`MobSacrifice`: rarity, drops in signal order, experience; all optional); drops not listed there are read from the mob's loot table (`MobSacrifices`, cached until reload; listed by hand only where the table has special-kill drops). Entity tag `pedestals:cannot_be_sacrificed`. `BloodLetting` hurts with the damage type `pedestals:blood_sacrifice` (ignores armor... through `data/minecraft/tags/damage_type/`), cancels drops, XP and ender teleports. Never trust what `hurtServer` returns (squid say false).
+  Looks (`BloodEffects`): particle `blood_glyph` (`ClientSide/BloodGlyphParticle`), sounds in `sounds.json` built from vanilla events, `ClientSide/RitualCircle` in the pedestal renderer (from the synced `blood_ritual_*` upgrade data, game times; works in guides with the scene's time).
 - Augments (`Items/Augments/AugmentType`): no items any more; on/off switches on the pedestal (`EnumSet`, saved as `augment_<key>` booleans; old item-saves load as on) plus `diffuserMode` (0-6). Switched with the menu's three buttons (icons = the old item textures in `textures/item/augments/`, faded when off): `PedestalMenu#clickMenuButton` ids 0-2 toggle, `CYCLE_DIFFUSER` (right-click on the diffuser) next mode. Round robin, particle & render diffuser, collision.
 - Sounds: a music disc button under the augments (`PedestalMenu.TOGGLE_SOUNDS`, `hasSounds()`, saved as `sounds_off`; on by default). `Blocks/Pedestal/PedestalSounds` runs each upgrade's tick with a flag set and cancels every server sound meanwhile (`PlayLevelSoundEvent`), so upgrades just call `playSound`. Level events (block breaking, bone meal) make their sound on the clients: `Menus/QuietBlockPayload` tells them the block first (block breaking does it by itself through `BreakBlockEvent`; call `PedestalSounds.beforeLevelEvent` before any other `levelEvent`), `ClientSide/PedestalQuietBlocks` drops it.
 - Looking at a pedestal: `ClientSide/PedestalHud` draws its own label (icon + name, all upgrades on one line, non-empty storages) where MowLib's config puts the reading label. MowLib's own is kept away by a block reader that returns an empty `ReadingPaper`; in MowLib's compact mode its label shows icon + name only.
@@ -44,13 +48,14 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
   range's boundary walls near the player get orange outlines once the player is within 3 blocks of a wall.
 - Energy tooltip: `ItemUpgradeBase#appendEnergyUse` (furnaces: FE per cooking tick); FuelCost upgrades (quarry) show
   "Requires Energy: N FE per operation". The creative tab lists every upgrade at every tier.
+- The mob filter block under a pedestal (`EntityTargets`) counts for the attacker, fan and blood sacrifices. Plain stone = bats only, and many building blocks are filters: a sacrifice pedestal that leaves every mob out says so (`blood_filtered`; off with `use_mob_filter_block`).
 - JEI (optional; `compileOnly` API + `localRuntime` in `build.gradle`, `jei_version`/`jei_version_range` per version,
   optional dependency in `neoforge.mods.toml`). Plugin in `Compat/jei` (only JEI loads it): pages for the material
   generator and the attacker/fan mob filters, the Upgrade template recipes on the smithing page
   (`UpgradeSmithingExtension`), per-tier upgrade crafting recipes from the `UpgradeCraftingRecipe`s on the crafting
   page (shaped displays: JEI's factory only builds shaped ones), tier-ups on their own "Upgrade Tiers" page
   (`UpgradeTierCategory`: one display per upgrade per synced `UpgradeTierRecipe`, crafting table catalyst; `getIdentifier` makes bookmarks work, `registerRecipeTransferHandlers` the "+" button), upgrade
-  tiers as JEI subtypes (every tier listed; JEI has no collapsible groups), a Dual Handed page (`DualHandedCategory`: every MowLib Dual Handed recipe, the Linking Tool's included, read from the client connection's synced `DualHandedRecipe.KEY` registry). Recipes reach the client through `Recipes/PedestalRecipeSync` (asks for our types +
+  tiers as JEI subtypes (every tier listed; JEI has no collapsible groups), a Dual Handed page (`DualHandedCategory`: every MowLib Dual Handed recipe, the Linking Tool's included, read from the client connection's synced `DualHandedRecipe.KEY` registry), a Blood Sacrifices page (`BloodSacrificeCategory`: one per mob, drops numbered as the comparator signals them; the list comes from the server in `Blood/BloodSacrificesPayload`, sent in `OnDatapackSyncEvent` before the recipes, with plain item lists instead of tags). Recipes reach the client through `Recipes/PedestalRecipeSync` (asks for our types +
   crafting + smithing) and `ClientSide/ClientRecipes` (keeps the RecipeMap).
 - Transfer particles: `TransportType#sendTransferParticles` (MowLib's payload); every particle call checks `pedestal.canSpawnParticles()`.
   Upgrade effects (1.20's colours): `ItemUpgradeBase#transferParticles` (import/export, placer/filler, drain, pump) and
@@ -60,7 +65,7 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
   `linkingtool/crafting`, `pedestal/*` (crafting, tiers, storage, upgrades, linking, coloring, augments; shown for every pedestal),
   `upgrades/<name>` (what it does) + `upgrades/<name>/crafting` per upgrade, shared `upgrades/modes`, `upgrades/tiers`,
   `template/using` (all upgrades), `template/finding`, `workcards` (also on MowLib's area/locations cards), `packets`,
-  `upgrades/sacrifice_item`. A pedestal in a scene is a real block entity: `data` uses its save keys (`upgrade`,
+  `upgrades/sacrifice_item`, `upgrades/blood_sacrifice`, `upgrades/sacrifice/blood` (the blood mode). A pedestal in a scene is a real block entity: `data` uses its save keys (`upgrade`,
   `storage: {"mowlib:items": {"stacks": [...]}}`...); a `place` step without `data` empties it. Mobs are shown as
   spawn eggs (scenes have no entities). The renderer spins the item by `GuideContext.ticks` so it turns in guides too.
 - Pedestal item storage holds one unstackable item (potion) per slot, so potion costs are always 1.
@@ -80,6 +85,8 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
 - Player XP: `Player#totalExperience` is unreliable (levels from commands or spent on enchanting/anvils aren't counted); compute it from `experienceLevel` + `experienceProgress`. `giveExperienceLevels(0)` forces an XP bar resync.
 - Particles: `TrailParticleOption(target, rgb, duration)`; `sendParticles` with count 0 uses the spread values as velocity.
 - `getCraftingRemainder(ItemInstance)` returns an `ItemStackTemplate`.
+- Data attachments (extra data on entities, chunks...): `AttachmentType` in `NeoForgeRegistries.ATTACHMENT_TYPES`; `getData` adds the default to what it's asked about, `getExistingDataOrNull` doesn't.
+- What a loot table can give isn't readable from code: encode it with `LootTable.DIRECT_CODEC` and read the JSON (`MobSacrifices#readTable`).
 
 ## Versions (Stonecutter)
 - One set of sources in `src/` builds for every version in `settings.gradle` (`26.3`, `26.1.2`). Each version is a
@@ -112,13 +119,16 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
     level.fuelValues())`]; `ItemUpgradeFertilizer` (`BonemealSource`, 26.3) [no source argument];
     `PedestalTier.copperBlock()` / `purpleConcrete()` (block collections, 26.2) [`Blocks.COPPER_BLOCK`,
     `Blocks.PURPLE_CONCRETE`]: use these helpers for those blocks.
+  - `MobSacrifices` (slimes: `monster.cubemob.AbstractCubeMob`, 26.3) [`monster.Slime`]; loot table tag entries are
+    `"items": "#tag"` (26.3) [`"name": "tag"`]. A data map entry for a mob that only exists in one version: give it
+    `neoforge:conditions` (`neoforge:registered`), see the sulfur cube in `blood_sacrifice.json`.
   - Loot modifier JSON (`data/*/loot_modifiers/`): 26.3 takes one `"condition": {"type": ...}`, 26.1.2 a list
     `"conditions": [{"condition": ...}]`; write both keys (each version ignores the other's).
   - MowLib's list (CLAUDE.md "Versions (Stonecutter)" there) has more, e.g. `gui.screen()`, `gui.hud`, swings,
     `LightCoordsUtil.getLightCoords`.
 
 ## Ideas, not started
-- Sacrifice upgrade Mob mode (the switch is gone until it's made; the `sacrifice_mob` component stays registered so old items load)
+- Nothing open.
 
 ## MowLib (shared library)
 - This mod depends on MowLib (mod id `mowlib`, package `com.mowmaster.mowlib`), bundled with Jar-in-Jar from
@@ -151,6 +161,8 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
 ## MowLib TODO
 - `ReadingLabel.Row` with several icons on one line, and a way to leave a block's empty storages off the label (then
   `ClientSide/PedestalHud` can go back to a plain label reader).
+- Reading what a loot table can give (items, tags, nested tables, in order; `Blood/MobSacrifices#readTable`, both
+  versions): useful for anything that shows or asks for a mob's or chest's drops.
 - A JEI page for Dual Handed recipes in MowLib (then remove Pedestals' `Compat/jei/DualHandedCategory`, or every
   mod using MowLib shows its own copy).
 - The earlier list (slot limit + bulk saving, fluid tanks, `dropInWorld` on every tank, linking

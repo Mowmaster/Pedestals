@@ -101,8 +101,11 @@ public class ItemRegistry {
     public static final DeferredItem<ItemUpgradeSacrifice> PEDESTAL_UPGRADE_SACRIFICE = PEDESTAL_ITEMS.registerItem("upgrade_pedestal_sacrifice", ItemUpgradeSacrifice::new);
     public static final DeferredItem<ItemUpgradeReactor> PEDESTAL_UPGRADE_REACTOR = PEDESTAL_ITEMS.registerItem("upgrade_pedestal_reactor", ItemUpgradeReactor::new);
 
-    // Made by the sacrifice upgrade, burned by the reactor
+    public static final DeferredItem<ItemUpgradeBloodReactor> PEDESTAL_UPGRADE_BLOODREACTOR = PEDESTAL_ITEMS.registerItem("upgrade_pedestal_bloodreactor", ItemUpgradeBloodReactor::new);
+
+    // Made by the sacrifice upgrade, each burned by its own reactor
     public static final DeferredItem<SacrificeItem> SACRIFICE = PEDESTAL_ITEMS.registerItem("sacrifice", SacrificeItem::new);
+    public static final DeferredItem<BloodSacrificeItem> BLOOD_SACRIFICE = PEDESTAL_ITEMS.registerItem("blood_sacrifice", BloodSacrificeItem::new);
 
     // ---- Pedestal upgrades: right-click a pedestal to turn it into a higher tier ----
     // One item per pedestal tier (tier 0 only for crafting the next), in tier order, then the combined one
@@ -140,7 +143,8 @@ public class ItemRegistry {
             PEDESTAL_UPGRADE_FAN, PEDESTAL_UPGRADE_BOTTLER, PEDESTAL_UPGRADE_UNBOTTLER, PEDESTAL_UPGRADE_PACKAGER,
             PEDESTAL_UPGRADE_UNPACKAGER, PEDESTAL_UPGRADE_CRAFTER, PEDESTAL_UPGRADE_SMELTER,
             PEDESTAL_UPGRADE_SMOKER, PEDESTAL_UPGRADE_BLASTER, PEDESTAL_UPGRADE_GENERATOR, PEDESTAL_UPGRADE_COBBLEGEN,
-            PEDESTAL_UPGRADE_ENCHANTER, PEDESTAL_UPGRADE_ANVIL, PEDESTAL_UPGRADE_SACRIFICE, PEDESTAL_UPGRADE_REACTOR);
+            PEDESTAL_UPGRADE_ENCHANTER, PEDESTAL_UPGRADE_ANVIL, PEDESTAL_UPGRADE_SACRIFICE, PEDESTAL_UPGRADE_REACTOR,
+            PEDESTAL_UPGRADE_BLOODREACTOR);
 
     // For the creative tab: MowLib's work cards, then Pedestals' own
     public static final List<DeferredItem<? extends Item>> WORKCARDS = List.of(MowLibItems.WORKCARD_BASE, MowLibItems.WORKCARD_AREA,

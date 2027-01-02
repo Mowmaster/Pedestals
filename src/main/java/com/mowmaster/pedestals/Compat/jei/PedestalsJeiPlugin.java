@@ -26,6 +26,7 @@ import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Unit;
 import net.minecraft.world.inventory.CrafterMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -78,7 +79,7 @@ public class PedestalsJeiPlugin implements IModPlugin
     {
         IGuiHelper guiHelper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(new MaterialGeneratorCategory(guiHelper), new EntityFilterCategory(guiHelper),
-                new DualHandedCategory(guiHelper), new UpgradeTierCategory(guiHelper));
+                new BloodSacrificeCategory(guiHelper), new DualHandedCategory(guiHelper), new UpgradeTierCategory(guiHelper));
     }
 
     // The smithing table page learns to show the Upgrade template recipes
@@ -94,6 +95,8 @@ public class PedestalsJeiPlugin implements IModPlugin
         // List.copyOf: byType gives a view of the map; JEI wants a List
         registration.addRecipes(MaterialGeneratorCategory.TYPE.get(), List.copyOf(ClientRecipes.get().byType(PedestalRecipes.MATERIAL_GENERATOR.get())));
         registration.addRecipes(EntityFilterCategory.TYPE.get(), List.copyOf(ClientRecipes.get().byType(PedestalRecipes.ENTITY_FILTER.get())));
+        // What each mob's blood sacrifices ask for: worked out by the server, which sends it before the recipes
+        registration.addRecipes(BloodSacrificeCategory.TYPE, BloodSacrificeCategory.pages());
         // Tier-ups on their own page (UpgradeTierCategory), so an upgrade's crafting page only shows how it's made
         registration.addRecipes(UpgradeTierCategory.TYPE, UpgradeTierCategory.recipes());
         registration.addRecipes(RecipeTypes.CRAFTING, upgradeCraftingRecipes(registration.getVanillaRecipeFactory()));
@@ -109,6 +112,9 @@ public class PedestalsJeiPlugin implements IModPlugin
         // Every tier: with the tier registered as a subtype, the plain item would only be the tier 0 upgrade
         registration.addCraftingStation(MaterialGeneratorCategory.TYPE.get(), allTiers(ItemRegistry.PEDESTAL_UPGRADE_COBBLEGEN.get()));
         registration.addCraftingStation(EntityFilterCategory.TYPE.get(), allTiers(ItemRegistry.PEDESTAL_UPGRADE_ATTACKER.get(), ItemRegistry.PEDESTAL_UPGRADE_FAN.get()));
+        registration.addCraftingStation(EntityFilterCategory.TYPE.get(), bloodMode(allTiers(ItemRegistry.PEDESTAL_UPGRADE_SACRIFICE.get())));
+        registration.addCraftingStation(BloodSacrificeCategory.TYPE, bloodMode(allTiers(ItemRegistry.PEDESTAL_UPGRADE_SACRIFICE.get())));
+        registration.addCraftingStation(BloodSacrificeCategory.TYPE, allTiers(ItemRegistry.PEDESTAL_UPGRADE_BLOODREACTOR.get()));
         registration.addCraftingStation(UpgradeTierCategory.TYPE, Items.CRAFTING_TABLE);
     }
 
@@ -133,6 +139,13 @@ public class PedestalsJeiPlugin implements IModPlugin
             for (int tier = 0; tier <= UpgradeTier.MAX; tier++) stacks.add(UpgradeTier.byTier(tier).applyTo(new ItemStack(item)));
         }
         return stacks.toArray(ItemStack[]::new);
+    }
+
+    // Sacrifice upgrades switched to blood (their icon shows the mode; for JEI it's the same item, only the tier counts)
+    private static ItemStack[] bloodMode(ItemStack... upgrades)
+    {
+        for (ItemStack upgrade : upgrades) upgrade.set(PedestalDataComponents.SACRIFICE_MOB.get(), Unit.INSTANCE);
+        return upgrades;
     }
 
     // ---- Upgrades crafted from a base ----

@@ -27,6 +27,7 @@
     "pedestals:upgrade_pedestal_pump",
     "pedestals:upgrade_pedestal_quarry",
     "pedestals:upgrade_pedestal_reactor",
+    "pedestals:upgrade_pedestal_bloodreactor",
     "pedestals:upgrade_pedestal_sacrifice",
     "pedestals:upgrade_pedestal_sheerer"
   ],

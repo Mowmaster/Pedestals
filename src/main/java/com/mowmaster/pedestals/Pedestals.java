@@ -3,6 +3,7 @@ package com.mowmaster.pedestals;
 import com.mojang.logging.LogUtils;
 import com.mowmaster.pedestals.Blocks.BlockRegistry;
 import com.mowmaster.pedestals.Blocks.libBlockEntityRegistry;
+import com.mowmaster.pedestals.Blood.BloodEffects;
 import com.mowmaster.pedestals.Items.ItemRegistry;
 import com.mowmaster.pedestals.Items.PedestalDataComponents;
 import com.mowmaster.pedestals.QOLHandler.CreativeTabRegistry;
@@ -37,6 +38,8 @@ public class Pedestals {
         PedestalRecipes.register(modEventBus);
         PedestalMenus.register(modEventBus);
         PedestalStats.register(modEventBus);
+        PedestalAttachments.register(modEventBus);
+        BloodEffects.register(modEventBus);
 
         // Pedestals' numbers for MowLib's types (rates and capacities per tier), once every registry is done
         modEventBus.addListener(FMLCommonSetupEvent.class, event -> PedestalTransportRules.registerBuiltIn());

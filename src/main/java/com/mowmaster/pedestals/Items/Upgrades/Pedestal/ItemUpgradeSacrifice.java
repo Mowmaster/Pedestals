@@ -10,6 +10,7 @@ import com.mowmaster.mowlib.workcard.WorkCardType;
 import com.mowmaster.pedestals.Blocks.Pedestal.BasePedestalBlockEntity;
 import com.mowmaster.pedestals.Config;
 import com.mowmaster.pedestals.Items.ItemRegistry;
+import com.mowmaster.pedestals.Items.PedestalDataComponents;
 import com.mowmaster.pedestals.Items.SacrificeItem;
 import com.mowmaster.pedestals.Items.Storage.StoragePacketItem;
 import com.mowmaster.pedestals.Items.Upgrades.ItemUpgradeBase;
@@ -22,6 +23,7 @@ import com.mowmaster.pedestals.api.upgrade.UpgradeProblem;
 import com.mowmaster.pedestals.Menus.PedestalPart;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -30,13 +32,20 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Unit;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
@@ -54,9 +63,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-// Makes enchantment sacrifices. It needs a chiseled bookshelf under the pedestal, and input pedestals selected with a pedestals work
-// card. The first enchanted book in the bookshelf decides the inputs: what its first enchantment's
-// pedestals:anvil_overlevel recipe asks for at the next level (Sharpness V -> VI). They're shown as ghost items over
+// Makes sacrifices for the two reactors, in one of two modes (right-click with it in the offhand switches):
+//  - blood: bleeds the mobs in an area work card's area (BloodSacrificing);
+//  - enchantment, the rest of this class:
+// It needs a chiseled bookshelf under the pedestal, and input pedestals selected with a pedestals work card. The first
+// enchanted book in the bookshelf decides the inputs: what its first enchantment's pedestals:anvil_overlevel recipe asks
+// for at the next level (Sharpness V -> VI). They're shown as ghost items over the input pedestals.
 // Whenever this pedestal is empty, the next input (picked at random in advance, shown as a comparator signal: 1 for the
 // first input, up to 15) is used:
 //  - if the input pedestals have enough of it, that's used up, its amount doubles for next time, and a sacrifice
@@ -84,7 +96,41 @@ public class ItemUpgradeSacrifice extends ItemUpgradeBase
     @Override
     public WorkCardType getWorkCardType(ItemStack upgrade)
     {
-        return WorkCardType.MACHINES;
+        return isBloodMode(upgrade) ? WorkCardType.AREA : WorkCardType.MACHINES;
+    }
+
+    // ---- Modes ----
+
+    public static boolean isBloodMode(ItemStack upgrade)
+    {
+        return upgrade.has(PedestalDataComponents.SACRIFICE_MOB.get());
+    }
+
+    // In the OFFHAND: right-click switches between enchantment and blood sacrifices
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand)
+    {
+        if (hand != InteractionHand.OFF_HAND) return super.use(level, player, hand);
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        ItemStack upgrade = player.getItemInHand(hand);
+        // A Unit component holds nothing: having it is the whole information
+        if (isBloodMode(upgrade)) upgrade.remove(PedestalDataComponents.SACRIFICE_MOB.get());
+        else upgrade.set(PedestalDataComponents.SACRIFICE_MOB.get(), Unit.INSTANCE);
+        player.sendOverlayMessage(Component.translatable(MODID + ".mode_changed").append(modeName(upgrade)));
+        return InteractionResult.SUCCESS;
+    }
+
+    private static Component modeName(ItemStack upgrade)
+    {
+        return Component.translatable(MODID + (isBloodMode(upgrade) ? ".sacrifice_mode.blood" : ".sacrifice_mode.enchantment"));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag)
+    {
+        tooltip.accept(Component.translatable(MODID + ".upgrade_tooltip_mode").append(modeName(stack)).withStyle(ChatFormatting.GOLD));
+        tooltip.accept(Component.translatable(MODID + ".sacrifice_mode.switch").withStyle(ChatFormatting.DARK_GRAY));
+        super.appendHoverText(stack, context, display, tooltip, flag);
     }
 
     // ---- Working ----
@@ -99,17 +145,23 @@ public class ItemUpgradeSacrifice extends ItemUpgradeBase
         }
     }
 
-    // It stands on a chiseled bookshelf
+    // For enchantments it stands on a chiseled bookshelf
     @Override
     public void findProblems(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade, Consumer<UpgradeProblem> problems)
     {
         super.findProblems(level, pedestal, upgrade, problems);
-        if (!level.getBlockState(pedestal.getPosBelow()).is(Blocks.CHISELED_BOOKSHELF)) problems.accept(UpgradeProblem.of(PedestalPart.UPGRADE, "needs_chiseled_bookshelf"));
+        if (isBloodMode(upgrade)) BloodSacrificing.findProblems(level, pedestal, problems);
+        else if (!level.getBlockState(pedestal.getPosBelow()).is(Blocks.CHISELED_BOOKSHELF)) problems.accept(UpgradeProblem.of(PedestalPart.UPGRADE, "needs_chiseled_bookshelf"));
     }
 
     @Override
     protected void upgradeAction(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {
+        if (isBloodMode(upgrade))
+        {
+            BloodSacrificing.work(level, pedestal, getOperationTicks(upgrade));
+            return;
+        }
         if (!level.getBlockState(pedestal.getPosBelow()).is(Blocks.CHISELED_BOOKSHELF))
         {
             stop(level, pedestal);
@@ -194,11 +246,12 @@ public class ItemUpgradeSacrifice extends ItemUpgradeBase
         level.updateNeighbourForOutputSignal(pedestal.getBlockPos(), pedestal.getBlockState().getBlock());
     }
 
-    // The comparator shows which input the next sacrifice will use: 1 for the first, up to 15 (0 = none, or the 16th
-    // input on). Without this the pedestal would show how full it is, which is always 15 with a sacrifice in it.
+    // The comparator shows which input (blood: which of the mob's drops) the next sacrifice will use: 1 for the first, up
+    // to 15 (0 = none, or the 16th input on). Without this the pedestal would show how full it is.
     @Override
     public int getComparatorSignal(BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {
+        if (isBloodMode(upgrade)) return BloodSacrificing.signal(pedestal);
         int next = pedestal.getUpgradeData().getIntOr(NEXT_INPUT, -1);
         return next >= 0 && next < 15 ? next + 1 : 0;
     }

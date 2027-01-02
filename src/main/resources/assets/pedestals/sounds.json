@@ -1,0 +1,96 @@
+{
+  "blood_sacrifice.bleed": {
+    "subtitle": "subtitles.pedestals.blood_sacrifice.bleed",
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.slide",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity.slime.squish_small",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "blood_sacrifice.die": {
+    "subtitle": "subtitles.pedestals.blood_sacrifice.die",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.death",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:particle.soul_escape",
+        "type": "event",
+        "volume": 2.5,
+        "pitch": 0.5,
+        "weight": 2
+      }
+    ]
+  },
+  "blood_reactor.consume": {
+    "subtitle": "subtitles.pedestals.blood_reactor.consume",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.prepare_summon",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:entity.illusioner.prepare_blindness",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity.elder_guardian.curse",
+        "type": "event",
+        "volume": 0.3,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "blood_reactor.heartbeat": {
+    "subtitle": "subtitles.pedestals.blood_reactor.heartbeat",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.75
+      }
+    ]
+  },
+  "blood_reactor.whisper": {
+    "subtitle": "subtitles.pedestals.blood_reactor.whisper",
+    "sounds": [
+      {
+        "name": "minecraft:ambient.soul_sand_valley.additions",
+        "type": "event",
+        "volume": 2.0,
+        "pitch": 0.6,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:ambient.crimson_forest.additions",
+        "type": "event",
+        "volume": 1.5,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:particle.soul_escape",
+        "type": "event",
+        "volume": 2.5,
+        "pitch": 0.6,
+        "weight": 2
+      }
+    ]
+  }
+}

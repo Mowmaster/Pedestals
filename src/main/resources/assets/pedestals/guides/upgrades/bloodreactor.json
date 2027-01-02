@@ -1,0 +1,223 @@
+{
+  "title": {
+    "translate": "guide.pedestals.upgrades.bloodreactor.title"
+  },
+  "items": [
+    "pedestals:upgrade_pedestal_bloodreactor"
+  ],
+  "blocks": [
+    {
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "state": "pedestals:block_pedestal[facing=up]"
+    },
+    {
+      "pos": [
+        1,
+        1,
+        3
+      ],
+      "state": "pedestals:block_pedestal[facing=up]",
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "pedestals:blood_sacrifice",
+                "count": 1,
+                "components": {
+                  "pedestals:blood_sacrifice": {
+                    "mob": "minecraft:zombie",
+                    "energy": 6000,
+                    "killed": true
+                  },
+                  "minecraft:enchantment_glint_override": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3
+      ],
+      "state": "pedestals:block_pedestal[facing=up]",
+      "data": {
+        "storage": {
+          "mowlib:items": {
+            "stacks": [
+              {
+                "id": "pedestals:blood_sacrifice",
+                "count": 1,
+                "components": {
+                  "pedestals:blood_sacrifice": {
+                    "mob": "minecraft:witch",
+                    "energy": 1000,
+                    "killed": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "type": "click",
+      "point": [
+        2.5,
+        1.5,
+        0.5
+      ],
+      "ticks": 30,
+      "item": {
+        "id": "pedestals:upgrade_pedestal_bloodreactor",
+        "count": 1
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 20
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "upgrade": {
+          "id": "pedestals:upgrade_pedestal_bloodreactor",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 15
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.bloodreactor.1"
+      },
+      "ticks": 140
+    },
+    {
+      "type": "highlight",
+      "ticks": 60,
+      "pos": [
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "type": "highlight",
+      "ticks": 60,
+      "pos": [
+        3,
+        1,
+        3
+      ]
+    },
+    {
+      "type": "idle",
+      "ticks": 60
+    },
+    {
+      "type": "item",
+      "id": "s",
+      "item": {
+        "id": "pedestals:blood_sacrifice",
+        "count": 1
+      },
+      "from": [
+        1.5,
+        2.0,
+        3.5
+      ],
+      "at": [
+        2.5,
+        2.1,
+        0.5
+      ],
+      "ticks": 15,
+      "spin": true
+    },
+    {
+      "type": "remove",
+      "id": "s"
+    },
+    {
+      "type": "place",
+      "pos": [
+        1,
+        1,
+        3
+      ],
+      "state": "pedestals:block_pedestal[facing=up]"
+    },
+    {
+      "type": "data",
+      "pos": [
+        2,
+        1,
+        0
+      ],
+      "data": {
+        "upgrade_data": {
+          "blood_ritual_start": 110,
+          "blood_ritual_flare": 110
+        }
+      }
+    },
+    {
+      "type": "idle",
+      "ticks": 65
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.bloodreactor.2"
+      },
+      "ticks": 130
+    },
+    {
+      "type": "idle",
+      "ticks": 130
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.bloodreactor.3"
+      },
+      "ticks": 160
+    },
+    {
+      "type": "idle",
+      "ticks": 160
+    },
+    {
+      "type": "text",
+      "text": {
+        "translate": "guide.pedestals.upgrades.bloodreactor.4"
+      },
+      "ticks": 160
+    },
+    {
+      "type": "idle",
+      "ticks": 160
+    }
+  ]
+}

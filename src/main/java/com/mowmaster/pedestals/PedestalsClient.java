@@ -1,7 +1,9 @@
 package com.mowmaster.pedestals;
 
 import com.mowmaster.pedestals.Blocks.libBlockEntityRegistry;
+import com.mowmaster.pedestals.Blood.BloodEffects;
 import com.mowmaster.pedestals.ClientSide.BasePedestalBlockEntityRenderer;
+import com.mowmaster.pedestals.ClientSide.BloodGlyphParticle;
 import com.mowmaster.pedestals.ClientSide.PedestalScreen;
 import com.mowmaster.pedestals.ClientSide.PedestalUpgradeTint;
 import com.mowmaster.pedestals.ClientSide.UpgradeTierTint;
@@ -15,6 +17,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
@@ -32,6 +35,13 @@ public class PedestalsClient {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event)
     {
         event.registerBlockEntityRenderer(libBlockEntityRegistry.PEDESTAL.get(), BasePedestalBlockEntityRenderer::new);
+    }
+
+    // The class that moves each of our particles (the textures are in assets/pedestals/particles/<name>.json)
+    @SubscribeEvent
+    public static void registerParticles(RegisterParticleProvidersEvent event)
+    {
+        event.registerSpriteSet(BloodEffects.GLYPH.get(), BloodGlyphParticle.Provider::new);
     }
 
     // Which screen opens for which menu type (the menu itself is registered in PedestalMenus)

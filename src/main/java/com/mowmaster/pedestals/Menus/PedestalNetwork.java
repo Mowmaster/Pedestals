@@ -1,5 +1,6 @@
 package com.mowmaster.pedestals.Menus;
 
+import com.mowmaster.pedestals.Blood.BloodSacrificesPayload;
 import com.mowmaster.pedestals.PedestalReferences;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -12,7 +13,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = PedestalReferences.MODID)
 public class PedestalNetwork
 {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event)
@@ -23,5 +24,6 @@ public class PedestalNetwork
         // Server -> client
         registrar.playToClient(QuietBlockPayload.TYPE, QuietBlockPayload.STREAM_CODEC, QuietBlockPayload::handle);
         registrar.playToClient(WorkParticlesPayload.TYPE, WorkParticlesPayload.STREAM_CODEC, WorkParticlesPayload::handle);
+        registrar.playToClient(BloodSacrificesPayload.TYPE, BloodSacrificesPayload.STREAM_CODEC, BloodSacrificesPayload::handle);
     }
 }

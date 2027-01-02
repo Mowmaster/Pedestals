@@ -1,15 +1,33 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "pedestals:item/upgrades/sacrifice/enchantment",
-    "tints": [
-      {
-        "type": "pedestals:upgrade_tier"
-      },
-      {
-        "type": "pedestals:upgrade_tier",
-        "symbol": true
-      }
-    ]
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "pedestals:sacrifice_mob",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "pedestals:item/upgrades/sacrifice/blood",
+      "tints": [
+        {
+          "type": "pedestals:upgrade_tier"
+        },
+        {
+          "type": "pedestals:upgrade_tier",
+          "symbol": true
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "pedestals:item/upgrades/sacrifice/enchantment",
+      "tints": [
+        {
+          "type": "pedestals:upgrade_tier"
+        },
+        {
+          "type": "pedestals:upgrade_tier",
+          "symbol": true
+        }
+      ]
+    }
   }
 }

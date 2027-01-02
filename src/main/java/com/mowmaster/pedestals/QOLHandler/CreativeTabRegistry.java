@@ -3,6 +3,8 @@ package com.mowmaster.pedestals.QOLHandler;
 import com.mowmaster.pedestals.Items.Upgrades.UpgradeTier;
 import com.mowmaster.mowlib.registry.MowLibItems;
 import com.mowmaster.pedestals.Blocks.BlockRegistry;
+import com.mowmaster.pedestals.Blood.BloodSacrifice;
+import com.mowmaster.pedestals.Items.BloodSacrificeItem;
 import com.mowmaster.pedestals.Items.ItemRegistry;
 import com.mowmaster.pedestals.Items.PedestalUpgrades.PedestalUpgradeItem;
 import com.mowmaster.pedestals.Items.PedestalUpgrades.TierSpan;
@@ -10,6 +12,7 @@ import com.mowmaster.pedestals.PedestalReferences;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -41,6 +44,8 @@ public class CreativeTabRegistry
                 });
                 ItemRegistry.PACKETS.forEach(packet -> output.accept(packet.get()));
                 output.accept(ItemRegistry.SACRIFICE.get());
+                // Ready to burn, like any the sacrifice upgrade makes (this one from a zombie)
+                output.accept(BloodSacrificeItem.create(new BloodSacrifice(Identifier.withDefaultNamespace("zombie"), 1000, false, 1, 0.4f, 0)));
                 output.accept(ItemRegistry.SMITHING_TEMPLATE_UPGRADE.get());
                 BlockRegistry.PEDESTALS.forEach(pedestal -> output.accept(pedestal.get()));
                 ItemRegistry.PEDESTAL_TIER_UPGRADES.forEach(upgrade -> output.accept(upgrade.get()));
