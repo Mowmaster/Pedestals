@@ -115,6 +115,12 @@ public final class PedestalHud
             if (!pedestal.getUpgrade(row).isEmpty()) upgrades.add(pedestal.getUpgrade(row));
         }
         List<FormattedCharSequence> lines = new ArrayList<>();
+        // What the upgrades say they're doing (the blood reactor's bloodlust)
+        for (int row = 0; row < pedestal.getUpgradeRowCount(); row++)
+        {
+            Component status = pedestal.getUpgradeStatus(row);
+            if (status != null) lines.add(ReadingHud.ink(status).getVisualOrderText());
+        }
         if (MowLibClientConfig.LABEL_AMOUNTS.get())
         {
             for (TransportType<?> type : TransportTypes.REGISTRY)

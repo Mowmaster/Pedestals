@@ -16,8 +16,9 @@ import net.minecraft.world.entity.EntityType;
 //   mob       whose blood it is (also its "kind" for the reactor's variety and wear)
 //   energy    what it's worth before the multipliers, the kill bonus included
 //   killed    the mob died giving it: it's powered up (and glints)
-//   rarity, drops, offering   its multipliers; the reactor adds its variety bonus to them, then multiplies
-public record BloodSacrifice(Identifier mob, int energy, boolean killed, float rarity, float drops, float offering)
+//   rarity, drops, offering, level   its multipliers (level: for the sacrifices the mob gave before this one); the
+//             reactor adds its own (variety, bloodlust) to them, then multiplies
+public record BloodSacrifice(Identifier mob, int energy, boolean killed, float rarity, float drops, float offering, float level)
 {
     public static final Codec<BloodSacrifice> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.fieldOf("mob").forGetter(BloodSacrifice::mob),
@@ -25,7 +26,8 @@ public record BloodSacrifice(Identifier mob, int energy, boolean killed, float r
             Codec.BOOL.optionalFieldOf("killed", false).forGetter(BloodSacrifice::killed),
             Codec.FLOAT.optionalFieldOf("rarity", 1f).forGetter(BloodSacrifice::rarity),
             Codec.FLOAT.optionalFieldOf("drops", 0f).forGetter(BloodSacrifice::drops),
-            Codec.FLOAT.optionalFieldOf("offering", 0f).forGetter(BloodSacrifice::offering))
+            Codec.FLOAT.optionalFieldOf("offering", 0f).forGetter(BloodSacrifice::offering),
+            Codec.FLOAT.optionalFieldOf("level", 0f).forGetter(BloodSacrifice::level))
             .apply(instance, BloodSacrifice::new));
 
     public static final StreamCodec<ByteBuf, BloodSacrifice> STREAM_CODEC = StreamCodec.composite(
@@ -35,6 +37,7 @@ public record BloodSacrifice(Identifier mob, int energy, boolean killed, float r
             ByteBufCodecs.FLOAT, BloodSacrifice::rarity,
             ByteBufCodecs.FLOAT, BloodSacrifice::drops,
             ByteBufCodecs.FLOAT, BloodSacrifice::offering,
+            ByteBufCodecs.FLOAT, BloodSacrifice::level,
             BloodSacrifice::new);
 
     // What a new one is worth before the multipliers: its hearts, and the bonus if the mob died giving them
@@ -44,10 +47,10 @@ public record BloodSacrifice(Identifier mob, int energy, boolean killed, float r
         return (int) Math.min(Integer.MAX_VALUE, Math.round(energy));
     }
 
-    // Its own multipliers together (without the reactor's variety)
+    // Its own multipliers together (without the reactor's)
     public float multiplier()
     {
-        return rarity + drops + offering;
+        return rarity + drops + offering + level;
     }
 
     // The mob's name, or its id if it no longer exists (its mod was removed)

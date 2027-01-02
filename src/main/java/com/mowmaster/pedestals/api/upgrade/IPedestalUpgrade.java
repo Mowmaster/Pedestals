@@ -2,6 +2,7 @@ package com.mowmaster.pedestals.api.upgrade;
 
 import com.mowmaster.mowlib.workcard.WorkCardType;
 import com.mowmaster.pedestals.Blocks.Pedestal.BasePedestalBlockEntity;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -47,6 +48,14 @@ public interface IPedestalUpgrade
     default int getComparatorSignal(BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {
         return -1;
+    }
+
+    // A short line about what the upgrade is doing right now, for the label shown when looking at the pedestal and the
+    // chat summary (null = nothing to say). Runs on the client too, in the upgrade's row, so it can only use what's synced
+    // (the upgrade data, after a pedestal.update()).
+    default @Nullable Component getStatus(BasePedestalBlockEntity pedestal, ItemStack upgrade)
+    {
+        return null;
     }
 
     // Which work cards the upgrade uses (null = none), and how far away their positions may be from this pedestal

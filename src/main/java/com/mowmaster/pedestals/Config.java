@@ -280,7 +280,7 @@ public class Config {
         BUILDER.pop();
         BUILDER.comment("Blood sacrifices: the sacrifice upgrade's blood mode takes them from mobs, the blood sacrifice reactor burns them.",
                 "How rare each mob is, and which drops it asks for (and in which order), are in the pedestals:blood_sacrifice data map, for datapacks.",
-                "A sacrifice makes: (its energy) x (rarity + drops + offering + variety, added up) x wear").push("blood_sacrifice");
+                "A sacrifice makes: (its energy) x (rarity + drops + offering + cost level + variety + bloodlust, added up) x wear").push("blood_sacrifice");
     }
 
     // ---- Blood sacrifices: making them (sacrifice upgrade, blood mode) ----
@@ -306,6 +306,9 @@ public class Config {
     public static final ModConfigSpec.DoubleValue BLOOD_PURE_OFFERING = BUILDER
             .comment("Added instead when it held only that drop, but more of it than needed")
             .defineInRange("pure_offering_multiplier", 1.5, 0, 1000000);
+    public static final ModConfigSpec.DoubleValue BLOOD_LEVEL_BONUS = BUILDER
+            .comment("Added to the multiplier for each sacrifice the same mob already gave (each also raises the cost, see experience_increase and item_increase): keeping a mob alive pays off")
+            .defineInRange("multiplier_per_cost_level", 0.5, 0, 1000000);
     public static final ModConfigSpec.IntValue BLOOD_DEFAULT_EXPERIENCE = BUILDER
             .comment("Experience points a sacrifice costs for mobs that give none when killed (others cost what they're worth)")
             .defineInRange("experience_if_mob_has_none", 22, 0, Integer.MAX_VALUE);
@@ -342,6 +345,24 @@ public class Config {
     public static final ModConfigSpec.IntValue BLOOD_BURN_TICKS = BUILDER
             .comment("Ticks a sacrifice burns in a tier 0 reactor (higher upgrade tiers take off twice their ticks_reduced)")
             .defineInRange("burn_ticks", 100, 1, Integer.MAX_VALUE);
+
+    // Bloodlust: what a reactor gains by burning one sacrifice after the other without stopping
+
+    public static final ModConfigSpec.DoubleValue BLOODLUST_BONUS = BUILDER
+            .comment("Added to the multiplier for every sacrifice the reactor burned in a row without stopping")
+            .defineInRange("bloodlust_multiplier", 0.05, 0, 1000000);
+    public static final ModConfigSpec.DoubleValue BLOODLUST_MAXIMUM = BUILDER
+            .comment("The most that can add up to")
+            .defineInRange("bloodlust_multiplier_maximum", 2.0, 0, 1000000);
+    public static final ModConfigSpec.IntValue BLOODLUST_TICKS = BUILDER
+            .comment("Ticks every sacrifice in a row takes off the time the next ones burn")
+            .defineInRange("bloodlust_ticks_off", 1, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.DoubleValue BLOODLUST_SPEED = BUILDER
+            .comment("How fast that can get, times the normal speed (2: half the time)")
+            .defineInRange("bloodlust_maximum_speed", 2.0, 1, 1000000);
+    public static final ModConfigSpec.IntValue BLOODLUST_LOSS = BUILDER
+            .comment("Once the reactor stops (no sacrifice, or no room for its energy), it loses this many sacrifices' worth of both each time it would have burned one (2: twice as fast as it gained them)")
+            .defineInRange("bloodlust_loss", 2, 0, Integer.MAX_VALUE);
 
     static {
         BUILDER.pop();

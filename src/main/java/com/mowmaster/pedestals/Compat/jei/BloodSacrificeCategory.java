@@ -108,7 +108,7 @@ public class BloodSacrificeCategory extends AbstractRecipeCategory<BloodSacrific
 
     private static ItemStack sacrifice(BloodSacrificesPayload.Entry mob, int energy, boolean killed)
     {
-        return BloodSacrificeItem.create(new BloodSacrifice(mob.mob(), energy, killed, mob.rarity(), mob.dropBonus(), 0));
+        return BloodSacrificeItem.create(new BloodSacrifice(mob.mob(), energy, killed, mob.rarity(), mob.dropBonus(), 0, 0));
     }
 
     @Override

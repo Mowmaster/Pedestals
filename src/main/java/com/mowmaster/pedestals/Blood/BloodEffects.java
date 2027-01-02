@@ -75,10 +75,11 @@ public final class BloodEffects
 
     // ---- The reactor ----
 
-    // A sacrifice starts to burn: it's drawn in from its pedestal, and glyphs close in on the reactor
-    public static void consume(ServerLevel level, BasePedestalBlockEntity reactor, BasePedestalBlockEntity source)
+    // A sacrifice starts to burn: it's drawn in from its pedestal, and glyphs close in on the reactor. chant: with the
+    // sound (a fast reactor only plays it now and then).
+    public static void consume(ServerLevel level, BasePedestalBlockEntity reactor, BasePedestalBlockEntity source, boolean chant)
     {
-        level.playSound(null, reactor.getBlockPos(), CONSUME.get(), SoundSource.BLOCKS, 0.8F, 1);
+        if (chant) level.playSound(null, reactor.getBlockPos(), CONSUME.get(), SoundSource.BLOCKS, 0.8F, 1);
         if (!shows(reactor)) return;
         Vec3 from = topOf(source);
         level.sendParticles(new TrailParticleOption(topOf(reactor), BLOOD, 30), from.x, from.y, from.z, 16, 0.15, 0.15, 0.15, 0);

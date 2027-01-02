@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 //  - the stored item spinning on top
 //  - the upgrade as a small "coin" on each of the pillar's four sides
 //  - the tool lying flat on the top
-//  - the circle around a burning blood sacrifice reactor (RitualCircle)
+//  - the circle around a burning blood sacrifice reactor, and the eye over it (RitualCircle)
 //  - the upgrade's ghost items (missing inputs): pulsing items with the amount needed above them, over the input
 //    pedestals they belong on, or circling this pedestal (drawn by MowLib's GhostItemRenderer)
 // 26.x renderers work in two steps (see CrystalBlocks' chest renderer): extractRenderState copies what's needed
@@ -143,22 +143,25 @@ public class BasePedestalBlockEntityRenderer implements BlockEntityRenderer<Base
             poseStack.popPose();
         }
 
-        RitualCircle.submit(state.ritual, poseStack, submitNodeCollector);
+        RitualCircle.submitCircle(state.ritual, poseStack, submitNodeCollector);
 
         poseStack.popPose();
+
+        // The eye looks at a pedestal somewhere in the world, so it isn't turned with this one either
+        RitualCircle.submitEye(state.ritual, state.facing, poseStack, submitNodeCollector);
 
         // Ghosts are drawn in world directions (not turned with the pedestal), so they can face the camera
         ghostRenderer.submit(state.ghosts, state.facing, state.spin, poseStack, submitNodeCollector, camera);
     }
 
     // Normally just this block and the space above it; with ghosts, out to every pedestal they float over, and with a
-    // burning blood sacrifice reactor, out to the edge of its circle (half a block further than the blocks around it).
+    // burning blood sacrifice reactor, around its circle and the eye over it.
     // (A NeoForge addition: renderers are skipped when this box is off screen.)
     @Override
     public AABB getRenderBoundingBox(BasePedestalBlockEntity pedestal)
     {
         AABB box = GhostItemRenderer.boundingBox(pedestal.getBlockPos(), pedestal.getAllGhosts());
-        return RitualCircle.isShowing(pedestal) ? box.minmax(new AABB(pedestal.getBlockPos()).inflate(RitualCircle.CIRCLE_RADIUS)) : box;
+        return RitualCircle.isShowing(pedestal) ? box.minmax(new AABB(pedestal.getBlockPos()).inflate(2)) : box;
     }
 
     public static class State extends BlockEntityRenderState

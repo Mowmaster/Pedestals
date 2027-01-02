@@ -26,8 +26,19 @@ public record SacrificeHistory(String recentKey, String wearKey)
         return data.read(recentKey, RECENT_CODEC).orElse(List.of());
     }
 
+    // What burning one more of this kind would count as, without doing it
+    public Use peek(CompoundTag data, String kind, int remember)
+    {
+        return next(data, kind, remember, false);
+    }
+
     // Burns one more of this kind; only the last "remember" sacrifices stay recent
     public Use add(CompoundTag data, String kind, int remember)
+    {
+        return next(data, kind, remember, true);
+    }
+
+    private Use next(CompoundTag data, String kind, int remember, boolean save)
     {
         List<String> recent = new ArrayList<>(recent(data));
         Map<String, Integer> wear = new HashMap<>(data.read(wearKey, WEAR_CODEC).orElse(Map.of()));
@@ -37,8 +48,11 @@ public record SacrificeHistory(String recentKey, String wearKey)
         while (recent.size() > remember) recent.removeFirst();
         // keySet() is a view of the map: dropping keys from it drops their entries
         wear.keySet().retainAll(recent);
-        data.store(recentKey, RECENT_CODEC, recent);
-        data.store(wearKey, WEAR_CODEC, wear);
+        if (save)
+        {
+            data.store(recentKey, RECENT_CODEC, recent);
+            data.store(wearKey, WEAR_CODEC, wear);
+        }
         return new Use(uses, new HashSet<>(recent).size());
     }
 }

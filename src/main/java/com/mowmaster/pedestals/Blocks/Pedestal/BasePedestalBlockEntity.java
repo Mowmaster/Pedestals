@@ -399,9 +399,12 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
             Component line = storage.describe();
             if (line != null) lines.add(line);
         });
-        for (UpgradeRow row : rows)
+        for (int index = 0; index < rows.size(); index++)
         {
+            UpgradeRow row = rows.get(index);
             if (!row.upgrade.isEmpty()) lines.add(Component.translatable(PedestalReferences.MODID + ".pedestal.message_upgrade").append(row.upgrade.getHoverName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+            Component status = getUpgradeStatus(index);
+            if (status != null) lines.add(Component.literal(" ").append(status).withStyle(ChatFormatting.DARK_RED));
             if (!row.tool.isEmpty()) lines.add(Component.translatable(PedestalReferences.MODID + ".pedestal.message_tool").append(row.tool.getHoverName()).withStyle(ChatFormatting.GRAY));
             if (!row.workCard.isEmpty()) lines.add(Component.translatable(PedestalReferences.MODID + ".pedestal.message_workcard").append(row.workCard.getHoverName()).withStyle(ChatFormatting.GRAY));
         }
@@ -730,6 +733,13 @@ public class BasePedestalBlockEntity extends BlockEntity implements ITintHolder,
             resetUpgradeState();
             return removed;
         });
+    }
+
+    // What a row's upgrade says it's doing (IPedestalUpgrade#getStatus), or null
+    public @Nullable Component getUpgradeStatus(int row)
+    {
+        ItemStack upgrade = getUpgrade(row);
+        return upgrade.getItem() instanceof IPedestalUpgrade pedestalUpgrade ? inRow(row, () -> pedestalUpgrade.getStatus(this, upgrade)) : null;
     }
 
     // The active row's per-pedestal state for its upgrade. Change it freely, then call upgradeDataChanged() so it's saved.

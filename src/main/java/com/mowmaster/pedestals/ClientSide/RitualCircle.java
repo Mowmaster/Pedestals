@@ -10,35 +10,76 @@ import com.mowmaster.pedestals.PedestalReferences;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
-// The circle around a pedestal with a burning blood sacrifice reactor: a ring of glyphs turning on the ground, three
-// blocks across, and a smaller sigil above the pedestal turning the other way. Both flare up when a sacrifice is
-// consumed and throb with the heartbeat while it burns, then fade.
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+// What a burning blood sacrifice reactor looks like: a ring of glyphs turning on the ground around it, three blocks
+// across, and an eye over it that looks at the pedestal whose sacrifice is next. Both flare up when a sacrifice is
+// consumed and throb with the heartbeat while it burns (faster the faster the reactor runs), then fade. With no next
+// sacrifice the eye darts about, looking for one.
 // Part of the pedestal's renderer, in its two steps: extract works out what to show from the block entity, submit draws
-// it. When the circle appeared and ended comes with the block entity's data (ItemUpgradeBloodReactor.Ritual).
+// it. The times and the next pedestal come with the block entity's data (ItemUpgradeBloodReactor.Ritual).
 public final class RitualCircle
 {
     private RitualCircle() {}
 
     private static final Identifier CIRCLE = Identifier.fromNamespaceAndPath(PedestalReferences.MODID, "textures/misc/blood_circle.png");
+    // The eye's lids and rays, and the eyeball in the middle of them
     private static final Identifier SIGIL = Identifier.fromNamespaceAndPath(PedestalReferences.MODID, "textures/misc/blood_sigil.png");
+    private static final Identifier EYE = Identifier.fromNamespaceAndPath(PedestalReferences.MODID, "textures/misc/blood_eye.png");
     private static final float FADE_TICKS = 12;
     private static final float FLARE_TICKS = 20;
-    // Half the width of each, in blocks (the circle's texture is 48 pixels for 3 blocks: the size of any block's pixels)
-    public static final float CIRCLE_RADIUS = 1.5f;
+    // Half the width of each, in blocks (16 pixels to the block, like any block)
+    private static final float CIRCLE_RADIUS = 1.5f;
     private static final float SIGIL_RADIUS = 0.5f;
-    private static final float SIGIL_HEIGHT = 1.55f;
+    private static final float EYE_RADIUS = 0.25f;
+    private static final float EYE_HEIGHT = 1.55f;          // the middle of the eye, over the block the pedestal stands on
+    private static final float TURN_PER_TICK = 0.2f;        // how much of the way to where it should look the eye turns each tick
+    private static final int SEARCH_TICKS = 30;             // ticks between two places a searching eye looks at
 
-    // What to draw this frame: how strong (0 = nothing), how far the flare is (0 to 1), and how far the circle turned
+    // One side of the eyeball: which way it faces, its right and its up as seen from outside, its part of the texture
+    // (0 = the iris, 1 = the sides, 2 = the back), and how bright it is (like the sides of a block)
+    private record Side(Vector3fc normal, Vector3fc right, Vector3fc up, int tile, float shade) {}
+    // The eye looks along +z
+    private static final List<Side> EYEBALL = List.of(
+            new Side(new Vector3f(0, 0, 1), new Vector3f(1, 0, 0), new Vector3f(0, 1, 0), 0, 1f),
+            new Side(new Vector3f(0, 0, -1), new Vector3f(-1, 0, 0), new Vector3f(0, 1, 0), 2, 0.8f),
+            new Side(new Vector3f(1, 0, 0), new Vector3f(0, 0, -1), new Vector3f(0, 1, 0), 1, 0.75f),
+            new Side(new Vector3f(-1, 0, 0), new Vector3f(0, 0, 1), new Vector3f(0, 1, 0), 1, 0.75f),
+            new Side(new Vector3f(0, 1, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, -1), 1, 0.95f),
+            new Side(new Vector3f(0, -1, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), 1, 0.55f));
+
+    // What moves from frame to frame: where the eye looks (degrees) and how far the circle turned. Kept for each pedestal
+    // that showed a circle; a WeakHashMap forgets the ones the game no longer uses by itself. Render thread only.
+    private static final class Motion
+    {
+        float yaw;
+        float pitch;
+        float circle;
+        double time = Double.NaN;   // when it was last moved (NaN = never)
+    }
+    private static final Map<BasePedestalBlockEntity, Motion> MOTIONS = new WeakHashMap<>();
+
+    // What to draw this frame: how strong (0 = nothing), how far the flare is (0 to 1), and the motion at this moment
     public static final class State
     {
         float strength;
         float flare;
-        float degrees;
+        float circle;
+        float yaw;
+        float pitch;
 
         public boolean isEmpty()
         {
@@ -76,11 +117,12 @@ public final class RitualCircle
         if (fade <= 0) return;
 
         state.flare = Math.clamp(1 - sinceFlare / FLARE_TICKS, 0f, 1f);
-        // The same moment the server plays the heartbeat (BasePedestalBlockEntity#isTurn)
-        float beat = (Math.floorMod(now + pedestal.getBlockPos().hashCode(), ItemUpgradeBloodReactor.HEARTBEAT) + part) / 20f;
+        // Seconds since the last heartbeat, counted the way the reactor does (frac: the part after the decimal point)
+        float beat = Mth.frac(ritual.beatPhase() + sinceFlare / ritual.beatTicks()) * ritual.beatTicks() / 20f;
         float throb = Math.max(thump(beat), 0.7f * thump(beat - 0.3f));
         state.strength = fade * Math.min(1, 0.55f + 0.3f * throb + 0.6f * state.flare);
-        state.degrees = (Math.floorMod(now, 720) + part) * 0.5f;
+
+        move(state, pedestal, ritual, now, part);
     }
 
     // One thump of the heart: up at once, then down over a third of a second (seconds since it; before it: nothing)
@@ -89,41 +131,106 @@ public final class RitualCircle
         return seconds < 0 ? 0 : Math.max(0, 1 - seconds * 3);
     }
 
-    // poseStack: at the block's corner, turned the way the pedestal faces, so "the ground" is what it stands on
-    public static void submit(State state, PoseStack poseStack, SubmitNodeCollector collector)
+    // Moves the circle and the eye on by the time since the last frame
+    private static void move(State state, BasePedestalBlockEntity pedestal, ItemUpgradeBloodReactor.Ritual ritual, long now, float part)
+    {
+        Motion motion = MOTIONS.computeIfAbsent(pedestal, unknown -> new Motion());
+        double time = now + (double) part;
+        boolean first = Double.isNaN(motion.time);
+        float passed = first ? 0 : (float) Math.clamp(time - motion.time, 0, 20);
+        motion.time = time;
+        // Half a degree a tick at the heart's resting speed (40 ticks a beat)
+        motion.circle = (motion.circle + passed * 20 / ritual.beatTicks()) % 360;
+
+        float yaw;
+        float pitch;
+        if (ritual.next() != null)
+        {
+            // From the eye to what lies on the next pedestal. atan2 turns a direction into an angle.
+            Vec3 eye = Vec3.atCenterOf(pedestal.getBlockPos()).add(pedestal.getFacing().getUnitVec3().scale(EYE_HEIGHT - 0.5));
+            Vec3 look = Vec3.atCenterOf(ritual.next()).add(0, 0.5, 0).subtract(eye);
+            yaw = (float) Math.toDegrees(Math.atan2(look.x, look.z));
+            pitch = (float) Math.toDegrees(Math.atan2(-look.y, Math.sqrt(look.x * look.x + look.z * look.z)));
+        }
+        else
+        {
+            // Somewhere else every SEARCH_TICKS. The same seed always gives the same numbers, so it stays there until then.
+            RandomSource random = RandomSource.create(now / SEARCH_TICKS * 7919 + pedestal.getBlockPos().asLong());
+            yaw = random.nextFloat() * 360;
+            pitch = random.nextFloat() * 40 - 10;
+        }
+        // Part of the way there: fast at first, slower as it gets close. wrapDegrees: the short way round.
+        float step = first ? 1 : 1 - (float) Math.pow(1 - TURN_PER_TICK, passed);
+        motion.yaw += Mth.wrapDegrees(yaw - motion.yaw) * step;
+        motion.pitch += (pitch - motion.pitch) * step;
+        state.circle = motion.circle;
+        state.yaw = motion.yaw;
+        state.pitch = motion.pitch;
+    }
+
+    // The circle. poseStack: at the block's corner, turned the way the pedestal faces, so "the ground" is what it stands on.
+    public static void submitCircle(State state, PoseStack poseStack, SubmitNodeCollector collector)
     {
         if (state.isEmpty()) return;
         // ARGB.white(alpha): the texture's own colours, this see-through
         int color = ARGB.white(Math.min(1, state.strength));
-        plate(poseStack, collector, CIRCLE, 0.02f, CIRCLE_RADIUS, state.degrees, color);
-        // The sigil comes down onto the pedestal as the sacrifice is consumed
-        plate(poseStack, collector, SIGIL, SIGIL_HEIGHT + 0.5f * state.flare, SIGIL_RADIUS * (1 + 0.5f * state.flare), -2 * state.degrees, color);
-    }
-
-    // A square lying flat at this height over the middle of the block, turned, and seen from above and below. Drawn
-    // like a beacon's beam: see-through, and always bright.
-    private static void plate(PoseStack poseStack, SubmitNodeCollector collector, Identifier texture, float height, float radius, float degrees, int color)
-    {
         poseStack.pushPose();
-        poseStack.translate(0.5f, height, 0.5f);
-        poseStack.rotate(Axis.YP.rotationDegrees(degrees));
-        collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(texture, true), (pose, buffer) -> {
-            vertex(pose, buffer, -radius, -radius, 0, 0, color);
-            vertex(pose, buffer, -radius, radius, 0, 1, color);
-            vertex(pose, buffer, radius, radius, 1, 1, color);
-            vertex(pose, buffer, radius, -radius, 1, 0, color);
-            // The underside: the corners the other way round
-            vertex(pose, buffer, radius, -radius, 1, 0, color);
-            vertex(pose, buffer, radius, radius, 1, 1, color);
-            vertex(pose, buffer, -radius, radius, 0, 1, color);
-            vertex(pose, buffer, -radius, -radius, 0, 0, color);
+        poseStack.translate(0.5f, 0.02f, 0.5f);
+        poseStack.rotate(Axis.YP.rotationDegrees(state.circle));
+        // Drawn like a beacon's beam: see-through, and always bright
+        collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(CIRCLE, true), (pose, buffer) ->
+        {
+            square(pose, buffer, new Vector3f(), new Vector3f(1, 0, 0), new Vector3f(0, 0, -1), CIRCLE_RADIUS, 0, 1, color);
+            square(pose, buffer, new Vector3f(), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), CIRCLE_RADIUS, 0, 1, color);
         });
         poseStack.popPose();
     }
 
-    private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float z, float u, float v, int color)
+    // The eye. poseStack: at the block's corner, not turned, as the eye looks in world directions.
+    public static void submitEye(State state, Direction facing, PoseStack poseStack, SubmitNodeCollector collector)
     {
-        buffer.addVertex(pose, x, 0, z)
+        if (state.isEmpty()) return;
+        // It opens wide and comes down onto the pedestal as the sacrifice is consumed
+        float height = EYE_HEIGHT - 0.5f + 0.35f * state.flare;
+        float size = 1 + 0.4f * state.flare;
+        float alpha = Math.min(1, state.strength + 0.3f);
+        int lids = ARGB.white(Math.min(1, state.strength));
+        poseStack.pushPose();
+        poseStack.translate(0.5f + facing.getStepX() * height, 0.5f + facing.getStepY() * height, 0.5f + facing.getStepZ() * height);
+        poseStack.rotate(Axis.YP.rotationDegrees(state.yaw));
+        poseStack.rotate(Axis.XP.rotationDegrees(state.pitch));
+        poseStack.scale(size, size, size);
+        // The lids stand upright through the middle of the eyeball, seen from the front and from behind
+        collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(SIGIL, true), (pose, buffer) ->
+        {
+            square(pose, buffer, new Vector3f(), new Vector3f(1, 0, 0), new Vector3f(0, 1, 0), SIGIL_RADIUS, 0, 1, lids);
+            square(pose, buffer, new Vector3f(), new Vector3f(-1, 0, 0), new Vector3f(0, 1, 0), SIGIL_RADIUS, 0, 1, lids);
+        });
+        // Only the sides facing the camera are drawn (the others would be seen from their inside), so it looks solid
+        collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(EYE, true), (pose, buffer) ->
+        {
+            for (Side side : EYEBALL)
+            {
+                int color = ARGB.colorFromFloat(alpha, side.shade(), side.shade(), side.shade());
+                square(pose, buffer, new Vector3f(side.normal()).mul(EYE_RADIUS), side.right(), side.up(), EYE_RADIUS, side.tile() / 3f, (side.tile() + 1) / 3f, color);
+            }
+        });
+        poseStack.popPose();
+    }
+
+    // A square around centre, 2 x radius wide, seen from the side where right is to the right and up is up (the corners
+    // go anticlockwise from there; from the other side it's invisible). u0 to u1: the part of the texture it shows.
+    private static void square(PoseStack.Pose pose, VertexConsumer buffer, Vector3fc centre, Vector3fc right, Vector3fc up, float radius, float u0, float u1, int color)
+    {
+        corner(pose, buffer, centre, right, up, -radius, radius, u0, 0, color);
+        corner(pose, buffer, centre, right, up, -radius, -radius, u0, 1, color);
+        corner(pose, buffer, centre, right, up, radius, -radius, u1, 1, color);
+        corner(pose, buffer, centre, right, up, radius, radius, u1, 0, color);
+    }
+
+    private static void corner(PoseStack.Pose pose, VertexConsumer buffer, Vector3fc centre, Vector3fc right, Vector3fc up, float x, float y, float u, float v, int color)
+    {
+        buffer.addVertex(pose, centre.x() + right.x() * x + up.x() * y, centre.y() + right.y() * x + up.y() * y, centre.z() + right.z() * x + up.z() * y)
                 .setColor(color)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)

@@ -54,6 +54,7 @@ public class BloodSacrificeItem extends Item
         tooltip.accept(Component.translatable(TOOLTIP + "rarity", number(sacrifice.rarity())).withStyle(ChatFormatting.DARK_GRAY));
         if (sacrifice.drops() > 0) tooltip.accept(Component.translatable(TOOLTIP + "drops", number(sacrifice.drops())).withStyle(ChatFormatting.DARK_GRAY));
         if (sacrifice.offering() > 0) tooltip.accept(Component.translatable(TOOLTIP + "offering", number(sacrifice.offering())).withStyle(ChatFormatting.DARK_GRAY));
+        if (sacrifice.level() > 0) tooltip.accept(Component.translatable(TOOLTIP + "level", number(sacrifice.level())).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     // Two decimals at most, without trailing zeros: 1, 1.5, 2.75
