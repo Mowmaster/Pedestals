@@ -1,8 +1,9 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "mob_grinding_utils"
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "mob_grinding_utils:fluid_xp_bucket"
     }
   ],
   "type": "pedestals:bottler",

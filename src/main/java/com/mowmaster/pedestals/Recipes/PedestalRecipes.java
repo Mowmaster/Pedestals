@@ -2,12 +2,17 @@ package com.mowmaster.pedestals.Recipes;
 
 import com.mowmaster.pedestals.PedestalReferences;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
 
 // The pedestals' own recipe types (same ids as 1.20, so "type": "pedestals:bottler" etc. in recipe JSON).
 // A RecipeType is only a name; a RecipeSerializer (a record of a JSON codec and a network codec) reads the JSON.
@@ -63,6 +68,14 @@ public class PedestalRecipes
                 return id.toString();
             }
         });
+    }
+
+    // Every recipe of a type that fits the input, in the order of their ids. RecipeManager#getRecipeFor only gives the
+    // first, and that can be one the pedestal can't pay for while another would work (a glass bottle, with water in the
+    // pedestal but no experience), so the bottler and the fluid converter try them in turn.
+    public static <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> matching(ServerLevel level, RecipeType<T> type, I input)
+    {
+        return level.recipeAccess().recipeMap().getRecipesFor(type, input, level).toList();
     }
 
     public static void register(IEventBus eventBus)

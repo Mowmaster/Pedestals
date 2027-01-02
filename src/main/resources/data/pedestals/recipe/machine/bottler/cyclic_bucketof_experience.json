@@ -1,20 +1,16 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:and",
-      "values": [
-        {
-          "type": "neoforge:not",
-          "value": {
-            "type": "neoforge:mod_loaded",
-            "modid": "mob_grinding_utils"
-          }
-        },
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "cyclic"
-        }
-      ]
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "mob_grinding_utils"
+      }
+    },
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "cyclic:xpjuice_bucket"
     }
   ],
   "type": "pedestals:bottler",

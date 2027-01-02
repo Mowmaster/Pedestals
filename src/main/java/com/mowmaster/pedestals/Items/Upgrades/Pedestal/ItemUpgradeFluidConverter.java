@@ -13,8 +13,6 @@ import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-import java.util.Optional;
-
 // Turns the pedestal's fluid into items, energy or experience (pedestals:fluidconverter recipes).
 public class ItemUpgradeFluidConverter extends ItemUpgradeBase
 {
@@ -26,19 +24,27 @@ public class ItemUpgradeFluidConverter extends ItemUpgradeBase
     @Override
     protected void upgradeAction(ServerLevel level, BasePedestalBlockEntity pedestal, ItemStack upgrade)
     {
-        Optional<RecipeHolder<FluidConverterRecipe>> recipe = level.recipeAccess().getRecipeFor(PedestalRecipes.FLUID_CONVERTER.get(), new PedestalRecipeInput(ItemStack.EMPTY, pedestal), level);
-        if (recipe.isEmpty()) return;
-        FluidConverterRecipe converter = recipe.get().value();
+        // With several tanks, more than one recipe can fit: the first one that works is used
+        for (RecipeHolder<FluidConverterRecipe> recipe : PedestalRecipes.matching(level, PedestalRecipes.FLUID_CONVERTER.get(), new PedestalRecipeInput(ItemStack.EMPTY, pedestal)))
+        {
+            if (convert(pedestal, recipe.value())) return;
+        }
+    }
+
+    // The fluid out of the pedestal and what it makes into it: all of it, or nothing
+    private static boolean convert(BasePedestalBlockEntity pedestal, FluidConverterRecipe recipe)
+    {
         try (Transaction transaction = Transaction.openRoot())
         {
-            if (!converter.cost().take(pedestal, 1, transaction)) return;
-            if (!converter.returned().give(pedestal, transaction)) return;
-            if (converter.result().isPresent())
+            if (!recipe.cost().take(pedestal, 1, transaction)) return false;
+            if (!recipe.returned().give(pedestal, transaction)) return false;
+            if (recipe.result().isPresent())
             {
-                ItemStack result = converter.result().get().create();
-                if (ResourceHandlerUtil.insertStacking(pedestal.getItemStorage(), ItemResource.of(result), result.getCount(), transaction) != result.getCount()) return;
+                ItemStack result = recipe.result().get().create();
+                if (ResourceHandlerUtil.insertStacking(pedestal.getItemStorage(), ItemResource.of(result), result.getCount(), transaction) != result.getCount()) return false;
             }
             transaction.commit();
+            return true;
         }
     }
 }

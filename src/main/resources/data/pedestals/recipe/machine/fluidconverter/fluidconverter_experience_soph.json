@@ -1,8 +1,9 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "sophisticatedcore"
+      "type": "neoforge:registered",
+      "registry": "minecraft:fluid",
+      "value": "sophisticatedcore:xp_still"
     }
   ],
   "type": "pedestals:fluidconverter",

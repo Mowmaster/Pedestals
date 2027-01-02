@@ -1,12 +1,18 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "productivebees"
+      "type": "neoforge:registered",
+      "registry": "minecraft:fluid",
+      "value": "productivebees:honey"
+    },
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "productivebees:honey_bucket"
     }
   ],
   "type": "pedestals:bottler",
-  "input": "minecraft:glass_bottle",
+  "input": "minecraft:bucket",
   "fluid": {
     "ingredient": "productivebees:honey",
     "amount": 1000

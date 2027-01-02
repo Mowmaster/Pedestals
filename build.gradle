@@ -77,7 +77,8 @@ repositories {
 }
 
 base {
-    archivesName = mod_id
+    // With the Minecraft version in the file name (pedestals-26.3-27.1.1.jar), or both versions' jars have the same one
+    archivesName = "${mod_id}-${minecraft_version}"
 }
 
 // Mojang ships Java 25 to end users in 26.1 and later, so mods should target Java 25.

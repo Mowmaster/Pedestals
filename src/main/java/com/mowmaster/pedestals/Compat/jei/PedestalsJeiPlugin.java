@@ -78,7 +78,8 @@ public class PedestalsJeiPlugin implements IModPlugin
     public void registerCategories(IRecipeCategoryRegistration registration)
     {
         IGuiHelper guiHelper = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new MaterialGeneratorCategory(guiHelper), new EntityFilterCategory(guiHelper),
+        registration.addRecipeCategories(new MaterialGeneratorCategory(guiHelper), new BottlerCategory(guiHelper),
+                new UnbottlerCategory(guiHelper), new FluidConverterCategory(guiHelper), new EntityFilterCategory(guiHelper),
                 new BloodSacrificeCategory(guiHelper), new DualHandedCategory(guiHelper), new UpgradeTierCategory(guiHelper));
     }
 
@@ -94,6 +95,9 @@ public class PedestalsJeiPlugin implements IModPlugin
     {
         // List.copyOf: byType gives a view of the map; JEI wants a List
         registration.addRecipes(MaterialGeneratorCategory.TYPE.get(), List.copyOf(ClientRecipes.get().byType(PedestalRecipes.MATERIAL_GENERATOR.get())));
+        registration.addRecipes(BottlerCategory.TYPE.get(), List.copyOf(ClientRecipes.get().byType(PedestalRecipes.BOTTLER.get())));
+        registration.addRecipes(UnbottlerCategory.TYPE.get(), List.copyOf(ClientRecipes.get().byType(PedestalRecipes.UNBOTTLER.get())));
+        registration.addRecipes(FluidConverterCategory.TYPE.get(), List.copyOf(ClientRecipes.get().byType(PedestalRecipes.FLUID_CONVERTER.get())));
         registration.addRecipes(EntityFilterCategory.TYPE.get(), List.copyOf(ClientRecipes.get().byType(PedestalRecipes.ENTITY_FILTER.get())));
         // What each mob's blood sacrifices ask for: worked out by the server, which sends it before the recipes
         registration.addRecipes(BloodSacrificeCategory.TYPE, BloodSacrificeCategory.pages());
@@ -111,6 +115,9 @@ public class PedestalsJeiPlugin implements IModPlugin
     {
         // Every tier: with the tier registered as a subtype, the plain item would only be the tier 0 upgrade
         registration.addCraftingStation(MaterialGeneratorCategory.TYPE.get(), allTiers(ItemRegistry.PEDESTAL_UPGRADE_COBBLEGEN.get()));
+        registration.addCraftingStation(BottlerCategory.TYPE.get(), allTiers(ItemRegistry.PEDESTAL_UPGRADE_BOTTLER.get()));
+        registration.addCraftingStation(UnbottlerCategory.TYPE.get(), allTiers(ItemRegistry.PEDESTAL_UPGRADE_UNBOTTLER.get()));
+        registration.addCraftingStation(FluidConverterCategory.TYPE.get(), allTiers(ItemRegistry.PEDESTAL_UPGRADE_FLUIDCONVERTER.get()));
         registration.addCraftingStation(EntityFilterCategory.TYPE.get(), allTiers(ItemRegistry.PEDESTAL_UPGRADE_ATTACKER.get(), ItemRegistry.PEDESTAL_UPGRADE_FAN.get()));
         registration.addCraftingStation(EntityFilterCategory.TYPE.get(), bloodMode(allTiers(ItemRegistry.PEDESTAL_UPGRADE_SACRIFICE.get())));
         registration.addCraftingStation(BloodSacrificeCategory.TYPE, bloodMode(allTiers(ItemRegistry.PEDESTAL_UPGRADE_SACRIFICE.get())));

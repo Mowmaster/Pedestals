@@ -19,4 +19,12 @@ public record PedestalRecipeInput(ItemStack item, BasePedestalBlockEntity pedest
     {
         return 1;
     }
+
+    // Recipe lookups skip an input that says it's empty, which by default means "holds no items". The pedestal is part
+    // of this one, and the fluid converter's recipes need nothing else.
+    @Override
+    public boolean isEmpty()
+    {
+        return false;
+    }
 }

@@ -14,8 +14,6 @@ import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-import java.util.Optional;
-
 // Fills items from the inventory below with what's in the pedestal (pedestals:bottler recipes): buckets with fluid,
 // glass bottles with experience... The result goes into the pedestal. One item per operation.
 public class ItemUpgradeBottler extends ItemUpgradeBase
@@ -44,18 +42,25 @@ public class ItemUpgradeBottler extends ItemUpgradeBase
             ItemStack item = resource.toStack(1);
             if (!pedestal.machineFilterAllows(item)) continue;
 
-            Optional<RecipeHolder<BottlerRecipe>> recipe = level.recipeAccess().getRecipeFor(PedestalRecipes.BOTTLER.get(), new PedestalRecipeInput(item, pedestal), level);
-            if (recipe.isEmpty()) continue;
-            BottlerRecipe bottler = recipe.get().value();
-            ItemStack result = bottler.result().create();
-            try (Transaction transaction = Transaction.openRoot())
+            // An item can fit several recipes (a glass bottle: water, experience...): the first one that works is used
+            for (RecipeHolder<BottlerRecipe> recipe : PedestalRecipes.matching(level, PedestalRecipes.BOTTLER.get(), new PedestalRecipeInput(item, pedestal)))
             {
-                if (inventory.extract(index, resource, 1, transaction) != 1) continue;
-                if (!bottler.cost().take(pedestal, 1, transaction)) continue;
-                if (ResourceHandlerUtil.insertStacking(pedestal.getItemStorage(), ItemResource.of(result), result.getCount(), transaction) != result.getCount()) continue;
-                transaction.commit();
-                return;
+                if (fill(pedestal, inventory, index, resource, recipe.value())) return;
             }
+        }
+    }
+
+    // One item out of that slot, the recipe's cost out of the pedestal and the result into it: all of it, or nothing
+    private static boolean fill(BasePedestalBlockEntity pedestal, ResourceHandler<ItemResource> inventory, int slot, ItemResource item, BottlerRecipe recipe)
+    {
+        ItemStack result = recipe.result().create();
+        try (Transaction transaction = Transaction.openRoot())
+        {
+            if (inventory.extract(slot, item, 1, transaction) != 1) return false;
+            if (!recipe.cost().take(pedestal, 1, transaction)) return false;
+            if (ResourceHandlerUtil.insertStacking(pedestal.getItemStorage(), ItemResource.of(result), result.getCount(), transaction) != result.getCount()) return false;
+            transaction.commit();
+            return true;
         }
     }
 }

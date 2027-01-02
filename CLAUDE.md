@@ -51,8 +51,9 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
   "Requires Energy: N FE per operation". The creative tab lists every upgrade at every tier.
 - The mob filter block under a pedestal (`EntityTargets`) counts for the attacker, fan and blood sacrifices. Plain stone = bats only, and many building blocks are filters: a sacrifice pedestal that leaves every mob out says so (`blood_filtered`; off with `use_mob_filter_block`).
 - JEI (optional; `compileOnly` API + `localRuntime` in `build.gradle`, `jei_version`/`jei_version_range` per version,
-  optional dependency in `neoforge.mods.toml`). Plugin in `Compat/jei` (only JEI loads it): pages for the material
-  generator and the attacker/fan mob filters, the Upgrade template recipes on the smithing page
+  optional dependency in `neoforge.mods.toml`). Plugin in `Compat/jei` (only JEI loads it): pages for the
+  machine upgrades (material generator, bottler, unbottler, fluid converter: one class each on the shared layout in
+  `MachineCategory`) and the attacker/fan mob filters, the Upgrade template recipes on the smithing page
   (`UpgradeSmithingExtension`), per-tier upgrade crafting recipes from the `UpgradeCraftingRecipe`s on the crafting
   page (shaped displays: JEI's factory only builds shaped ones), tier-ups on their own "Upgrade Tiers" page
   (`UpgradeTierCategory`: one display per upgrade per synced `UpgradeTierRecipe`, crafting table catalyst; `getIdentifier` makes bookmarks work, `registerRecipeTransferHandlers` the "+" button), upgrade
@@ -80,7 +81,9 @@ Two Minecraft versions from one set of sources (Stonecutter, see Versions): NeoF
   `RecipesReceivedEvent#getRecipeMap()` on the client (JEI reads it at LOWEST priority).
 - Data maps: `DataMapType.builder(...).build()`, registered in `RegisterDataMapTypesEvent`, read with `holder.getData(type)`.
 - Payloads: record implementing `CustomPacketPayload` with a `Type` and `StreamCodec`, registered in `RegisterPayloadHandlersEvent`. Don't name a record component `type` (clashes with `type()`).
-- Recipes: `RecipeMap` skips inputs whose `isEmpty()` is true; inputs with no items must return false. `SizedIngredient.NESTED_CODEC` is `{"ingredient","count"}`; `ItemStackTemplate` is `{"id","count","components"}`; `RegistryCodecs` is in `net.minecraft.core.registries.codec`.
+- Recipes: `RecipeMap` skips inputs whose `isEmpty()` is true; inputs with no items must return false. `getRecipeFor` gives only the first match, which the pedestal may not be able to pay for: `PedestalRecipes.matching` gives them all.
+- **On 26.3 a recipe that doesn't parse (an item or fluid id that doesn't exist) stops the whole world from loading** (26.1.2 logs an error and skips it). Recipes for other mods need a `neoforge:registered` condition for every id they use; `mod_loaded` isn't enough.
+- Recipe details: `SizedIngredient.NESTED_CODEC` is `{"ingredient","count"}`; `ItemStackTemplate` is `{"id","count","components"}`; `RegistryCodecs` is in `net.minecraft.core.registries.codec`.
 - ItemStacks inside upgrade data: `level.registryAccess().createSerializationContext(NbtOps.INSTANCE)`.
 - Comparator: block `getAnalogOutputSignal` calls the upgrade's `getComparatorSignal`; call `level.updateNeighbourForOutputSignal` when it changes.
 - Player XP: `Player#totalExperience` is unreliable (levels from commands or spent on enchanting/anvils aren't counted); compute it from `experienceLevel` + `experienceProgress`. `giveExperienceLevels(0)` forces an XP bar resync.

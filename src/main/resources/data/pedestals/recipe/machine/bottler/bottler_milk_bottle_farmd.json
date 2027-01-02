@@ -1,8 +1,14 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "farmersdelight"
+      "type": "neoforge:registered",
+      "registry": "minecraft:fluid",
+      "value": "minecraft:milk"
+    },
+    {
+      "type": "neoforge:registered",
+      "registry": "minecraft:item",
+      "value": "farmersdelight:milk_bottle"
     }
   ],
   "type": "pedestals:bottler",
